@@ -317,7 +317,7 @@ function formatDate(value: string | null): string {
   <Sheet :open="open" @update:open="open = $event">
     <SheetContent
       side="right"
-      class="flex w-full flex-col gap-0 overflow-hidden sm:max-w-4xl"
+      class="flex w-full flex-col gap-0 overflow-hidden data-[side=right]:sm:max-w-4xl"
       data-testid="bundle-sheet"
     >
       <SheetHeader class="shrink-0 border-b px-5 py-4">

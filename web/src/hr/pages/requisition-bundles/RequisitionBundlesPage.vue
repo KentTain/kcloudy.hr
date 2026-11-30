@@ -13,7 +13,6 @@ import {
   Input,
   OrganizationSelect,
   RowActions,
-  Select,
   useDataTable,
 } from "@/components";
 import AppPage from "@/framework/layouts/components/AppPage.vue";
@@ -29,7 +28,6 @@ import {
   REQUISITION_STATUS_LABELS,
   REQUISITION_STATUS_VARIANTS,
   type RequisitionBundleListItem,
-  type RequisitionStatus,
 } from "@/hr/types/recruiting";
 
 const userStore = useUserStore();
@@ -64,19 +62,9 @@ function orgNameOf(orgId: string | null): string {
 
 /* ── 筛选 ── */
 
-const statusFilter = ref("all");
 const keyword = ref("");
 
-const statusOptions = [
-  { value: "all", label: "全部状态" },
-  ...(Object.keys(REQUISITION_STATUS_LABELS) as RequisitionStatus[]).map((value) => ({
-    value,
-    label: REQUISITION_STATUS_LABELS[value],
-  })),
-];
-
 function handleResetFilters() {
-  statusFilter.value = "all";
   keyword.value = "";
   dataTable.refresh(true);
 }
@@ -171,7 +159,6 @@ const dataTable = useDataTable<RequisitionBundleListItem>({
     const res = await listRequisitionBundles({
       page,
       page_size,
-      status: statusFilter.value === "all" ? undefined : (statusFilter.value as RequisitionStatus),
       keyword: keyword.value || undefined,
     });
     return { data: res.data ?? [], total: res.total || 0 };
@@ -220,12 +207,6 @@ onMounted(() => {
     >
       <!-- 筛选栏 -->
       <div class="flex shrink-0 flex-wrap items-center gap-2 border-b px-5 py-3">
-        <Select
-          v-model="statusFilter"
-          trigger-class="w-32"
-          :options="statusOptions"
-          data-testid="bundle-status-filter"
-        />
         <Input
           v-model="keyword"
           class="w-44"
