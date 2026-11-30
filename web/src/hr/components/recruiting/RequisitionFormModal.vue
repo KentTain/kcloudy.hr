@@ -17,6 +17,7 @@ import {
   Label,
   OrganizationSelect,
   Select,
+  Steps,
   Textarea,
 } from "@/components";
 
@@ -38,6 +39,7 @@ const open = defineModel<boolean>("open", { required: true });
 const emit = defineEmits<{ saved: [] }>();
 
 const STEPS = ["岗位信息", "任职要求", "预算渠道"] as const;
+const stepOptions = STEPS.map((title) => ({ title }));
 
 // reka Select 不接受空字符串 value，「不关联岗位」用哨兵值表达
 const NO_POSITION = "__none__";
@@ -199,23 +201,7 @@ async function handleSubmit() {
       </DialogHeader>
 
       <!-- 步骤条 -->
-      <div class="flex items-center gap-2" data-testid="requisition-steps">
-        <template v-for="(label, index) in STEPS" :key="label">
-          <div
-            class="flex items-center gap-1.5 text-xs"
-            :class="index === step ? 'text-primary font-medium' : 'text-muted-foreground'"
-          >
-            <span
-              class="flex size-5 items-center justify-center rounded-full border text-[10px]"
-              :class="index <= step ? 'border-primary text-primary' : ''"
-            >
-              {{ index + 1 }}
-            </span>
-            {{ label }}
-          </div>
-          <div v-if="index < STEPS.length - 1" class="bg-border h-px w-6" />
-        </template>
-      </div>
+      <Steps :steps="stepOptions" :model-value="step + 1" data-testid="requisition-steps" />
 
       <!-- Step1 岗位信息 -->
       <div v-if="step === 0" class="flex flex-col gap-4">

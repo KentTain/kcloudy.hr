@@ -22,6 +22,7 @@ import {
   Label,
   OrganizationSelect,
   Select,
+  Steps,
 } from "@/components";
 import { JsonRender } from "@/components/json-render";
 
@@ -69,6 +70,7 @@ const EAV_CREATE_GROUP_CODES = ["basic", "work", "custom"];
 
 const isEdit = computed(() => props.mode === "edit");
 const stepTitles = isEdit.value ? ["员工信息"] : ["基础信息", "岗位任职", "扩展属性"];
+const stepOptions = stepTitles.map((title) => ({ title }));
 
 const attributeBuild = computed(() => buildSettingFormSpec(attributeFields.value));
 
@@ -231,17 +233,8 @@ async function handleSubmit() {
       </DialogHeader>
 
       <!-- 步骤指示器 -->
-      <div v-if="!isEdit" class="flex shrink-0 items-center gap-2 border-b px-6 py-3">
-        <template v-for="(title, index) in stepTitles" :key="title">
-          <span
-            class="flex h-6 w-6 items-center justify-center rounded-full text-xs"
-            :class="index === step ? 'bg-primary text-primary-foreground' : index < step ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground'"
-          >
-            {{ index + 1 }}
-          </span>
-          <span class="text-sm" :class="index === step ? 'font-medium' : 'text-muted-foreground'">{{ title }}</span>
-          <span v-if="index < stepTitles.length - 1" class="bg-border h-px w-8" />
-        </template>
+      <div v-if="!isEdit" class="shrink-0 border-b px-6 py-3">
+        <Steps class="justify-center" :steps="stepOptions" :model-value="step + 1" />
       </div>
 
       <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4">
