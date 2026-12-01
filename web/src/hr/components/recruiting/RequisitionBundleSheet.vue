@@ -240,8 +240,8 @@ function validatePayload(payload: RequisitionBundlePayload): string | null {
   if (!payload.org_id) return "请选择招聘部门";
   if (!(payload.headcount > 0)) return "招聘人数须大于 0";
   if (
-    payload.salary_min !== null &&
-    payload.salary_max !== null &&
+    payload.salary_min != null &&
+    payload.salary_max != null &&
     payload.salary_min > payload.salary_max
   ) {
     return "薪酬区间下限不可高于上限";
