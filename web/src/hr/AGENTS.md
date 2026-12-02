@@ -20,9 +20,9 @@
 
 ## 范式与约定
 
-- **菜单与权限**：菜单树由后端 `module.py get_module_definition()` 下发（按权限过滤），前端不做静态菜单定义；可见性/可操作性控制走路由 `meta.permissions`（全局守卫 403）+ 指令 `v-permission` + 编程式 `useUserStore().hasPermission(code)`。
-- **api 取数**：`apiClient` 拦截器已解包 axios 层，直接拿 HTTP body（ApiResponse 信封）；列表信封 data 裸数组 + 顶层 total，用 `toPage()`（@/hr/api/shared）适配 DataTable。
-- **列表页范式**：遵循 ui-list-page/ui-data-table skills（模板布局/高度链以技能为准）；高度链卡片必须用 ui Card，见 `web/vue/src/AGENTS.md`「组件导入规范」。
+- **菜单与权限**：菜单树由后端 `module.py get_module_definition()` 下发（按权限过滤），前端不做静态菜单定义；可见性/可操作性控制走路由 `meta.permissions`（全局守卫 403）+ 编程式 `useUserStore().hasPermission(code)` 计算属性（`v-permission` 指令已注册，现有页面未使用）。
+- **api 取数**：`apiClient` 拦截器已解包 axios 层，直接拿 HTTP body（ApiResponse 信封）；列表信封 data 裸数组 + 顶层 total，`remoteFetchFn` 直接返回信封即可（`useDataTable` 内部已兜底空值）；`hr/api/shared.ts` 的 `toPage()` 当前无调用方，新代码不再使用。
+- **列表页范式**：遵循 ui-list-page/ui-data-table skills（模板布局/高度链以技能为准）；高度链卡片必须用 ui Card，见 `web/vue/src/AGENTS.md`「组件导入规范」。页面定型、主范例与横切约定见主仓 `web/vue/AGENTS.md`「页面开发入口」与 `docs/components/Vue页面开发指南.md`；接口时间是 UTC（形如 `2026-11-27T13:42:34.128170Z`），显示时间用 `formatDateTime`（`@/framework/utils/format`），不要字符串截取。
 - **路由路径**：旧路径不删，一律 redirect（存量书签零 404）。
 
 ## 测试
