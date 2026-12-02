@@ -583,7 +583,7 @@ async function saveCustomAttributes() {
   <Sheet :open="open" @update:open="open = $event">
     <SheetContent
       side="right"
-      class="flex w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-4xl"
+      class="flex w-full flex-col gap-0 overflow-hidden p-0 data-[side=right]:sm:max-w-4xl"
       data-testid="employee-detail-drawer"
     >
       <SheetTitle class="sr-only">员工详情</SheetTitle>
