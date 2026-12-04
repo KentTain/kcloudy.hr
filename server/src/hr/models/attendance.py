@@ -196,6 +196,11 @@ class LeaveRequest(BaseModel, TenantMixin, ActiveRecordMixin, OwnerMixin):
     status: Mapped[str] = mapped_column(
         String(20), nullable=False, default="pending", comment="状态：pending/approved/rejected/cancelled"
     )
+    workflow_instance_id: Mapped[str | None] = mapped_column(
+        String(36),
+        nullable=True,
+        comment="关联流程实例ID（接入统一流程审批后回写）",
+    )
     approver_id: Mapped[str | None] = mapped_column(
         String(36), nullable=True, comment="审批人（hr:leave:approve 权限人，弱引用 iam 用户）"
     )
@@ -206,5 +211,6 @@ class LeaveRequest(BaseModel, TenantMixin, ActiveRecordMixin, OwnerMixin):
         Index("ix_leave_requests_employee_id", "employee_id"),
         Index("ix_leave_requests_status", "tenant_id", "status"),
         Index("ix_leave_requests_approver", "tenant_id", "approver_id", "status"),
+        Index("ix_leave_requests_workflow_instance_id", "workflow_instance_id"),
         {"comment": "请假单表"},
     )

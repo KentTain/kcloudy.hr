@@ -1,5 +1,7 @@
-"""请假服务：提交校验（余额/重叠/年度）+ 审批状态机 + 余额联动 + 考勤回写
+"""请假服务：提交校验（余额/重叠/年度）+ 流程审批接入 + 余额联动 + 考勤回写
 
+提交即冻结额度并发起 workflow 审批实例（hr_leave_request：部门负责人审批 →
+HR 确认），终态经领域事件回写（listener 调 approve/reject）；撤销联动终止实例。
 状态机：pending → approved（冻结转已用 + 逐日写考勤 leave）/ rejected（意见必填，
 释放冻结）/ cancelled（本人撤销待审批单，释放冻结）。
 """
@@ -170,12 +172,48 @@ class LeaveRequestService:
         )
         session.add(request)
         await session.flush()
+        await self._launch_workflow(session, request, employee, leave_type)
         return request
+
+    async def _launch_workflow(
+        self,
+        session: AsyncSession,
+        request: LeaveRequest,
+        employee: Employee,
+        leave_type: LeaveType,
+    ) -> None:
+        """发起统一流程审批实例并回写关联 ID（fail-loud：发起失败整体回滚提交）"""
+        from hr.services.leave_workflow_template import (
+            LEAVE_REQUEST_BIZ_TYPE,
+            LEAVE_REQUEST_DEFINITION_KEY,
+        )
+        from hr.services.workflow_client import get_workflow_client
+
+        unit_label = "天" if leave_type.unit == "day" else "小时"
+        result = await get_workflow_client().start_instance(
+            session,
+            definition_key=LEAVE_REQUEST_DEFINITION_KEY,
+            form_data={
+                "leave_type": leave_type.name,
+                "leave_range": (
+                    f"{request.start_time.strftime('%Y-%m-%d %H:%M')} ~ "
+                    f"{request.end_time.strftime('%Y-%m-%d %H:%M')}"
+                ),
+                "leave_duration": f"{float(request.duration):g} {unit_label}",
+                "reason": request.reason,
+            },
+            started_by=employee.user_id,
+            biz_type=LEAVE_REQUEST_BIZ_TYPE,
+            biz_id=str(request.id),
+            title=f"请假申请：{employee.name}（{leave_type.name} {float(request.duration):g} {unit_label}）",
+        )
+        request.workflow_instance_id = result["instance_id"]
+        await session.flush()
 
     async def cancel_request(
         self, session: AsyncSession, request_id: str, operator_employee_id: str
     ) -> LeaveRequest:
-        """撤销（仅本人待审批单）：释放冻结额度。"""
+        """撤销（仅本人待审批单）：释放冻结额度并联动终止流程实例。"""
         request = await self._get_request(session, request_id)
         if str(request.employee_id) != str(operator_employee_id):
             raise ConflictError("仅可撤销本人请假单")
@@ -183,7 +221,24 @@ class LeaveRequestService:
             raise ConflictError(f"请假单状态为 {request.status}，仅待审批可撤销")
         await self._release_frozen(session, request)
         request.status = "cancelled"
+        await self._terminate_workflow(session, request)
         return request
+
+    async def _terminate_workflow(self, session: AsyncSession, request: LeaveRequest) -> None:
+        """联动终止流程实例（fail-loud：终止失败整体回滚撤销；终态事件回写被幂等守卫跳过）"""
+        if not request.workflow_instance_id:
+            return
+        from hr.services.leave_workflow_template import LEAVE_REQUEST_BIZ_TYPE
+        from hr.services.workflow_client import get_workflow_client
+
+        employee = await session.get(Employee, request.employee_id)
+        await get_workflow_client().terminate_instance_by_biz(
+            session,
+            biz_type=LEAVE_REQUEST_BIZ_TYPE,
+            biz_id=str(request.id),
+            operator_id=employee.user_id if employee else "",
+            comment="发起人撤销请假单",
+        )
 
     async def approve(
         self,
@@ -327,6 +382,7 @@ class LeaveRequestService:
             reason=request.reason,
             attachment_file=request.attachment_file,
             status=request.status,
+            workflow_instance_id=request.workflow_instance_id,
             approver_id=request.approver_id,
             approve_comment=request.approve_comment,
             approved_at=request.approved_at,

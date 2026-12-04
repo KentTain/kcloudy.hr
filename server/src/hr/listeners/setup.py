@@ -1,7 +1,8 @@
 """HR Listeners 生命周期管理
 
-注册离职生效事件监听 + 招聘域任务消费者（渠道发布回写/AI 简历解析）+
-发薪试算任务消费者 + 考勤 AI 解析任务消费者。
+注册离职生效事件监听 + workflow 请假终态事件监听（审批结论回写）+
+招聘域任务消费者（渠道发布回写/AI 简历解析）+ 发薪试算任务消费者 +
+考勤 AI 解析任务消费者。
 """
 
 import asyncio
@@ -9,7 +10,11 @@ import logging
 from typing import TYPE_CHECKING
 
 from framework.cache.redis_util import RedisUtil
+from framework.events.base import EventStream
 from hr.listeners.handlers.event_handler import OffboardedEventHandler
+from hr.listeners.handlers.workflow_leave_request_handler import (
+    LeaveRequestWorkflowHandler,
+)
 from hr.listeners.services.queue.attendance_consumers import (
     cleanup_attendance_consumers,
     setup_attendance_consumers,
@@ -33,6 +38,20 @@ CONSUMER_NAME = "hr_consumer"
 
 STREAM_HANDLERS = [
     ("employee_offboarded_events", OffboardedEventHandler()),
+    (
+        EventStream.WORKFLOW_INSTANCE_COMPLETED,
+        LeaveRequestWorkflowHandler(target_status="approved"),
+    ),
+    (
+        EventStream.WORKFLOW_INSTANCE_REJECTED,
+        LeaveRequestWorkflowHandler(target_status="rejected", fallback_comment="流程驳回"),
+    ),
+    (
+        EventStream.WORKFLOW_INSTANCE_TERMINATED,
+        LeaveRequestWorkflowHandler(
+            target_status="rejected", fallback_comment="管理员终止流程"
+        ),
+    ),
 ]
 
 _handlers: list = []

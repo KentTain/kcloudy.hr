@@ -92,6 +92,7 @@ export interface LeaveRequest {
   reason: string;
   attachment_file: string | null;
   status: LeaveRequestStatus;
+  workflow_instance_id: string | null;
   approver_id: string | null;
   approve_comment: string | null;
   approved_at: string | null;

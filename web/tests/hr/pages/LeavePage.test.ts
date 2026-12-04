@@ -1,6 +1,7 @@
 /**
  * LeavePage 页面测试：三页签（假期类型/请假单/假期余额）切换加载、
- * 请假单状态筛选参数、审批弹窗通过与驳回必填、假期类型删除保护
+ * 请假单状态筛选参数、移交按钮权限显隐、假期类型删除保护
+ * （审批已接入流程中心，域内审批按钮退役，无审批用例）
  */
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -12,7 +13,6 @@ const permState = vi.hoisted(() => ({
   granted: new Set<string>([
     "hr:leave:read",
     "hr:leave:write",
-    "hr:leave:approve",
     "hr:leave:transfer",
   ]),
 }));
@@ -24,8 +24,6 @@ const apiMocks = vi.hoisted(() => ({
   updateLeaveType: vi.fn(),
   deleteLeaveType: vi.fn(),
   listLeaveRequests: vi.fn(),
-  approveLeaveRequest: vi.fn(),
-  rejectLeaveRequest: vi.fn(),
   transferLeaveRequest: vi.fn(),
   listLeaveBalances: vi.fn(),
   adjustLeaveBalance: vi.fn(),
@@ -37,8 +35,6 @@ vi.mock("@/hr/api/leave", () => ({
   updateLeaveType: apiMocks.updateLeaveType,
   deleteLeaveType: apiMocks.deleteLeaveType,
   listLeaveRequests: apiMocks.listLeaveRequests,
-  approveLeaveRequest: apiMocks.approveLeaveRequest,
-  rejectLeaveRequest: apiMocks.rejectLeaveRequest,
   transferLeaveRequest: apiMocks.transferLeaveRequest,
   listLeaveBalances: apiMocks.listLeaveBalances,
   adjustLeaveBalance: apiMocks.adjustLeaveBalance,
@@ -95,6 +91,7 @@ const REQUESTS: LeaveRequest[] = [
     reason: "家中事务",
     attachment_file: null,
     status: "pending",
+    workflow_instance_id: null,
     approver_id: null,
     approve_comment: null,
     approved_at: null,
@@ -144,7 +141,6 @@ beforeEach(() => {
   permState.granted = new Set([
     "hr:leave:read",
     "hr:leave:write",
-    "hr:leave:approve",
     "hr:leave:transfer",
   ]);
   apiMocks.transferLeaveRequest.mockResolvedValue({ code: 200, data: null });
@@ -193,7 +189,7 @@ describe("LeavePage", () => {
     wrapper.unmount();
   });
 
-  it("切到请假单页签加载列表，待审批行出审批按钮，筛选联动查询参数", async () => {
+  it("切到请假单页签加载列表，筛选联动查询参数（域内审批按钮已退役）", async () => {
     const wrapper = mountPage();
     await flushPromises();
     expect(apiMocks.listLeaveRequests).not.toHaveBeenCalled();
@@ -203,70 +199,13 @@ describe("LeavePage", () => {
 
     expect(apiMocks.listLeaveRequests).toHaveBeenCalled();
     expect(document.body.textContent ?? "").toContain("张三");
-    expect(document.querySelector('[data-testid="leave-approve-lr-1"]')).toBeTruthy();
+    expect(document.querySelector('[data-testid="leave-approve-lr-1"]')).toBeNull();
 
     clickButton("leave-req-search");
     await flushPromises();
     expect(apiMocks.listLeaveRequests).toHaveBeenLastCalledWith(
       expect.objectContaining({ status: undefined, keyword: undefined })
     );
-    wrapper.unmount();
-  });
-
-  it("审批弹窗：驳回不填意见被拦截，填写后调驳回接口并刷新", async () => {
-    const wrapper = mountPage();
-    await flushPromises();
-
-    switchTab("leave-tab-requests");
-    await flushPromises();
-
-    clickButton("leave-approve-lr-1");
-    await flushPromises();
-
-    const dialog = document.querySelector('[data-testid="leave-approve-dialog"]');
-    expect(dialog).toBeTruthy();
-    expect(dialog?.textContent ?? "").toContain("张三");
-    expect(
-      document.querySelector('[data-testid="leave-approve-summary"]')?.textContent ?? ""
-    ).toContain("家中事务");
-
-    // 驳回必填：空意见点击驳回不调接口
-    clickButton("leave-approve-reject");
-    await flushPromises();
-    expect(apiMocks.rejectLeaveRequest).not.toHaveBeenCalled();
-
-    const commentHost = document.querySelector('[data-testid="leave-approve-comment"]');
-    const commentInput = (commentHost?.querySelector("textarea") ??
-      commentHost) as HTMLTextAreaElement | null;
-    if (commentInput) {
-      commentInput.value = "项目排期冲突";
-      commentInput.dispatchEvent(new Event("input"));
-    }
-    await flushPromises();
-
-    apiMocks.rejectLeaveRequest.mockResolvedValue({ code: 200, data: null });
-    clickButton("leave-approve-reject");
-    await flushPromises();
-
-    expect(apiMocks.rejectLeaveRequest).toHaveBeenCalledWith("lr-1", "项目排期冲突");
-    wrapper.unmount();
-  });
-
-  it("审批弹窗通过按钮调用 approve 接口", async () => {
-    const wrapper = mountPage();
-    await flushPromises();
-
-    switchTab("leave-tab-requests");
-    await flushPromises();
-
-    clickButton("leave-approve-lr-1");
-    await flushPromises();
-
-    apiMocks.approveLeaveRequest.mockResolvedValue({ code: 200, data: null });
-    clickButton("leave-approve-approve");
-    await flushPromises();
-
-    expect(apiMocks.approveLeaveRequest).toHaveBeenCalledWith("lr-1");
     wrapper.unmount();
   });
 
@@ -354,7 +293,7 @@ describe("LeavePage", () => {
     wrapper.unmount();
     document.body.innerHTML = "";
 
-    permState.granted = new Set(["hr:leave:read", "hr:leave:approve"]);
+    permState.granted = new Set(["hr:leave:read"]);
     const noPerm = mountPage();
     await flushPromises();
     switchTab("leave-tab-requests");

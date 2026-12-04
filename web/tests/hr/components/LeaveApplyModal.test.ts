@@ -21,8 +21,6 @@ vi.mock("@/hr/api/leave", () => ({
   updateLeaveType: vi.fn(),
   deleteLeaveType: vi.fn(),
   listLeaveRequests: vi.fn(),
-  approveLeaveRequest: vi.fn(),
-  rejectLeaveRequest: vi.fn(),
   listLeaveBalances: vi.fn(),
   adjustLeaveBalance: vi.fn(),
 }));

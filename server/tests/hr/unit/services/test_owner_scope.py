@@ -285,12 +285,20 @@ class TestOwnerAssignment:
 
         from hr.schemas.leave import LeaveRequestCreate
 
-        with patch(
-            "hr.services.leave_request_service.leave_service.get_or_create_balance",
-            new=AsyncMock(
-                return_value=MagicMock(total_quota=10, used=0, frozen=0)
+        with (
+            patch(
+                "hr.services.leave_request_service.leave_service.get_or_create_balance",
+                new=AsyncMock(
+                    return_value=MagicMock(total_quota=10, used=0, frozen=0)
+                ),
             ),
+            patch(
+                "hr.services.workflow_client.get_workflow_client"
+            ) as workflow_factory,
         ):
+            workflow_factory.return_value.start_instance = AsyncMock(
+                return_value={"instance_id": "inst-owner", "status": "running", "title": "t"}
+            )
             request = await leave_request_service.submit_request(
                 session, "emp-1", LeaveRequestCreate(**_DATA)
             )

@@ -214,11 +214,11 @@ class TestSubmitRequest:
             await leave_request_service.submit_request(session, "emp-1", _create_data())
 
     @pytest.mark.asyncio
-    async def test_success_freezes_balance(self):
+    async def test_success_freezes_balance_and_launches_workflow(self):
         balance = _balance()
         session = _mock_session(
             get_map={
-                ("Employee", "emp-1"): _employee(),
+                ("Employee", "emp-1"): _employee(user_id="u-9"),
                 ("LeaveType", "type-1"): _leave_type(),
             },
             execute_results=[
@@ -226,10 +226,42 @@ class TestSubmitRequest:
                 _FakeResult(rows=[balance]),
             ],
         )
-        request = await leave_request_service.submit_request(session, "emp-1", _create_data())
+        with patch("hr.services.workflow_client.get_workflow_client") as factory:
+            client = factory.return_value
+            client.start_instance = AsyncMock(
+                return_value={"instance_id": "inst-1", "status": "running", "title": "t"}
+            )
+            request = await leave_request_service.submit_request(session, "emp-1", _create_data())
         assert request.status == "pending"
         assert request.tenant_id == "t-1"
+        assert request.workflow_instance_id == "inst-1"
         assert float(balance.frozen) == 2.0  # 冻结 2 天
+        kwargs = client.start_instance.await_args.kwargs
+        assert kwargs["started_by"] == "u-9"
+        assert kwargs["biz_type"] == "hr_leave_request"
+        assert kwargs["biz_id"] == str(request.id)
+        assert kwargs["form_data"]["leave_type"] == "年假"
+
+    @pytest.mark.asyncio
+    async def test_submit_workflow_launch_failure_propagates(self):
+        """流程发起失败 fail-loud：异常上抛由事务整体回滚提交"""
+        balance = _balance()
+        session = _mock_session(
+            get_map={
+                ("Employee", "emp-1"): _employee(user_id="u-9"),
+                ("LeaveType", "type-1"): _leave_type(),
+            },
+            execute_results=[
+                _FakeResult(rows=[]),
+                _FakeResult(rows=[balance]),
+            ],
+        )
+        with patch("hr.services.workflow_client.get_workflow_client") as factory:
+            factory.return_value.start_instance = AsyncMock(
+                side_effect=RuntimeError("workflow 不可用")
+            )
+            with pytest.raises(RuntimeError, match="workflow 不可用"):
+                await leave_request_service.submit_request(session, "emp-1", _create_data())
 
 
 class TestApprove:
@@ -337,3 +369,26 @@ class TestRejectAndCancel:
         result = await leave_request_service.cancel_request(session, "req-1", "emp-1")
         assert result.status == "cancelled"
         assert float(balance.frozen) == 0.0
+
+    @pytest.mark.asyncio
+    async def test_cancel_terminates_workflow_instance(self):
+        """撤销联动终止流程实例（无实例时跳过）"""
+        request = _request(workflow_instance_id="inst-1")
+        balance = _balance(frozen=Decimal("2"))
+        session = _mock_session(
+            get_map={
+                ("LeaveRequest", "req-1"): request,
+                ("Employee", "emp-1"): _employee(user_id="u-9"),
+            },
+            execute_results=[_FakeResult(rows=[balance])],
+        )
+        with patch("hr.services.workflow_client.get_workflow_client") as factory:
+            client = factory.return_value
+            client.terminate_instance_by_biz = AsyncMock(return_value={"terminated": True})
+            result = await leave_request_service.cancel_request(session, "req-1", "emp-1")
+        assert result.status == "cancelled"
+        assert float(balance.frozen) == 0.0
+        kwargs = client.terminate_instance_by_biz.await_args.kwargs
+        assert kwargs["biz_type"] == "hr_leave_request"
+        assert kwargs["biz_id"] == "req-1"
+        assert kwargs["operator_id"] == "u-9"

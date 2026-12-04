@@ -109,6 +109,7 @@ class LeaveRequestResponse(BaseModel):
     reason: str
     attachment_file: str | None = None
     status: str  # pending/approved/rejected/cancelled
+    workflow_instance_id: str | None = None
     approver_id: str | None = None
     approve_comment: str | None = None
     approved_at: datetime | None = None

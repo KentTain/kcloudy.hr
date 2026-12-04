@@ -40,7 +40,6 @@ import {
   updateLeaveType,
 } from "@/hr/api/leave";
 import { getOrgTree } from "@/hr/api/reference";
-import LeaveApproveModal from "@/hr/components/leave/LeaveApproveModal.vue";
 import LeaveBalanceAdjustModal from "@/hr/components/leave/LeaveBalanceAdjustModal.vue";
 import LeaveTypeFormModal from "@/hr/components/leave/LeaveTypeFormModal.vue";
 import type { OrgTreeNode } from "@/hr/types/employee";
@@ -62,7 +61,6 @@ import {
 
 const userStore = useUserStore();
 const canWrite = computed(() => userStore.hasPermission("hr:leave:write"));
-const canApprove = computed(() => userStore.hasPermission("hr:leave:approve"));
 const canTransfer = computed(() => userStore.hasPermission("hr:leave:transfer"));
 
 /* ── 共享参照数据 ── */
@@ -335,20 +333,6 @@ const reqColumns = ref<ColumnDef<LeaveRequest>[]>([
     cell: ({ row }) => {
       const item = row.original;
       const buttons = [] as ReturnType<typeof h>[];
-      if (item.status === "pending" && canApprove.value) {
-        buttons.push(
-          h(
-            Button,
-            {
-              variant: "ghost",
-              size: "sm",
-              "data-testid": `leave-approve-${item.id}`,
-              onClick: () => openApprove(item),
-            },
-            () => "审批"
-          )
-        );
-      }
       if (item.status === "pending" && canTransfer.value) {
         buttons.push(
           h(
@@ -402,14 +386,6 @@ function handleReqReset() {
   reqDateFrom.value = "";
   reqDateTo.value = "";
   reqDataTable.refresh(true);
-}
-
-const approveOpen = ref(false);
-const approveTarget = ref<LeaveRequest | null>(null);
-
-function openApprove(item: LeaveRequest) {
-  approveTarget.value = item;
-  approveOpen.value = true;
 }
 
 /* ── 请假单移交（数据归属 D2） ── */
@@ -569,7 +545,7 @@ onMounted(() => {
 <template>
   <AppPage
     title="假勤管理"
-    description="假期类型字典、请假单审批与假期余额调整的统一入口；请假通过后自动写入考勤记录"
+    description="假期类型字典、请假单查询移交与假期余额调整的统一入口；请假审批走流程中心（部门负责人审批 → HR 确认），通过后自动扣减假期余额并写入考勤记录"
   >
     <Tabs v-model="activeTab" default-value="types" class="flex h-full min-h-0 flex-col gap-4">
       <TabsList data-testid="leave-tabs">
@@ -680,7 +656,6 @@ onMounted(() => {
     </Tabs>
 
     <LeaveTypeFormModal v-model:open="typeFormOpen" :leave-type="typeFormTarget" @saved="refreshTypes" />
-    <LeaveApproveModal v-model:open="approveOpen" :request="approveTarget" @saved="reqDataTable.refresh()" />
     <PeopleSelectDialog
       v-model:open="transferOpen"
       v-model="transferOwnerIds"

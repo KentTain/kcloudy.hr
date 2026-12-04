@@ -1,4 +1,8 @@
-"""假勤管理控制器（假期类型 / 请假审批 / 假期余额）"""
+"""假勤管理控制器（假期类型 / 请假单查询与移交 / 假期余额）
+
+请假审批已接入统一流程审批（workflow hr_leave_request：部门负责人审批 →
+HR 确认），终态经领域事件回写，本控制器不再提供域内直批端点。
+"""
 
 from datetime import date
 
@@ -14,8 +18,6 @@ from iam.dependencies import get_current_user_id, require_permission
 from hr.models import Employee, LeaveRequest, LeaveType
 from hr.schemas.leave import (
     LeaveBalanceAdjust,
-    LeaveRejectRequest,
-    LeaveRequestCreate,
     LeaveTransferRequest,
     LeaveTypeCreate,
     LeaveTypeUpdate,
@@ -76,7 +78,7 @@ async def delete_leave_type(
     return ApiResponse.success(msg="删除成功")
 
 
-# ── 请假审批 ──
+# ── 请假单查询与移交 ──
 
 
 @router.get("/leave/requests")
@@ -108,37 +110,6 @@ async def list_leave_requests(
     return ApiResponse.paginated(
         data=result["items"], total=result["total"], page=page, page_size=page_size
     )
-
-
-@router.post("/leave/requests/{request_id}/approve")
-async def approve_leave_request(
-    request_id: str,
-    operator_id: str = Depends(get_current_user_id),
-    session: AsyncSession = Depends(get_db_session),
-    _: None = Depends(require_permission("hr:leave:approve")),
-):
-    # 管理端全量视角（功能权限已把关），豁免数据归属裁剪
-    with skip_owner_filter():
-        request = await leave_request_service.approve(
-            session, request_id, approver_id=operator_id
-        )
-    return ApiResponse.success(data=leave_request_service.to_response(request))
-
-
-@router.post("/leave/requests/{request_id}/reject")
-async def reject_leave_request(
-    request_id: str,
-    data: LeaveRejectRequest,
-    operator_id: str = Depends(get_current_user_id),
-    session: AsyncSession = Depends(get_db_session),
-    _: None = Depends(require_permission("hr:leave:approve")),
-):
-    # 管理端全量视角（功能权限已把关），豁免数据归属裁剪
-    with skip_owner_filter():
-        request = await leave_request_service.reject(
-            session, request_id, approver_id=operator_id, comment=data.approve_comment
-        )
-    return ApiResponse.success(data=leave_request_service.to_response(request))
 
 
 @router.post("/leave/requests/{request_id}/transfer")

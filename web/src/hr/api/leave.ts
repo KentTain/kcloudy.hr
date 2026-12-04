@@ -1,6 +1,6 @@
 /**
  * 假勤域 API（admin 管理端 + console 我的假期）
- * admin 前缀 /hr/admin/v1：假期类型 / 请假单审批 / 假期余额
+ * admin 前缀 /hr/admin/v1：假期类型 / 请假单查询移交 / 假期余额
  * console 前缀 /hr/console/v1：/me/leave-*（登录用户本人）
  */
 import { del, get, post, put } from "@/framework/api/client";
@@ -40,23 +40,10 @@ export function deleteLeaveType(id: string): Promise<ApiResponse<null>> {
   return del<ApiResponse<null>>(`/hr/admin/v1/leave/types/${id}`);
 }
 
-/* ── 请假单（admin） ── */
+/* ── 请假单（admin；审批走流程中心，本面仅查询与移交） ── */
 
 export function listLeaveRequests(query: LeaveRequestQuery): Promise<ApiResponse<LeaveRequest[]>> {
   return get<ApiResponse<LeaveRequest[]>>("/hr/admin/v1/leave/requests", { params: query });
-}
-
-export function approveLeaveRequest(id: string): Promise<ApiResponse<LeaveRequest>> {
-  return post<ApiResponse<LeaveRequest>>(`/hr/admin/v1/leave/requests/${id}/approve`, {});
-}
-
-export function rejectLeaveRequest(
-  id: string,
-  comment: string
-): Promise<ApiResponse<LeaveRequest>> {
-  return post<ApiResponse<LeaveRequest>>(`/hr/admin/v1/leave/requests/${id}/reject`, {
-    approve_comment: comment,
-  });
 }
 
 /** 移交请假单业务归属人（owner_id 可变归属；目标须同租户在册） */

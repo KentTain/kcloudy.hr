@@ -20,13 +20,24 @@ class HrTenantInitializer:
         creator_user_id: str | None = None,
     ) -> None:
         from hr.services.hr_seed_template import provision_field_groups, provision_salary_items
+        from hr.services.leave_workflow_template import provision_leave_request_flow
 
         groups = await provision_field_groups(session, tenant_id)
         items = await provision_salary_items(session, tenant_id)
         await self._provision_ontology(session, tenant_id)
+        await self._provision_leave_workflow(session, tenant_id)
         _logger.info(
             f"HR 租户初始化完成: tenant_id={tenant_id} field_groups={groups} salary_items={items}"
         )
+
+    async def _provision_leave_workflow(self, session, tenant_id: str) -> None:
+        """预置请假审批流（幂等；HR 审批角色缺失时跳过不阻塞租户创建）"""
+        from hr.services.leave_workflow_template import provision_leave_request_flow
+
+        try:
+            await provision_leave_request_flow(session, tenant_id)
+        except Exception:  # noqa: BLE001 预置失败不阻塞租户创建，seed 重跑幂等补偿
+            _logger.exception(f"请假审批流预置失败（留待 seed 补偿）: tenant={tenant_id}")
 
     async def _provision_ontology(self, session, tenant_id: str) -> None:
         """ontology 资产注册 + 本体应用预置（缺席/失败不阻塞租户创建，快照任务会幂等补偿）"""
