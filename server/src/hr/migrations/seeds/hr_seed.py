@@ -30,15 +30,9 @@ async def run(*, dry_run: bool = False) -> int:
             return 0
         groups = await provision_field_groups(session, tenant_id)
         items = await provision_salary_items(session, tenant_id)
-        from hr.services.leave_workflow_template import provision_leave_request_flow
-
-        leave_flow = await provision_leave_request_flow(session, tenant_id)
         await session.commit()
 
     total = groups + items
-    if total or leave_flow:
-        write_success(
-            f"[hr] 默认租户种子数据初始化完成: 属性组 {groups} + 薪酬项 {items}"
-            f" + 请假审批流{'已预置' if leave_flow else '（已存在，跳过）'}"
-        )
+    if total:
+        write_success(f"[hr] 默认租户种子数据初始化完成: 属性组 {groups} + 薪酬项 {items}")
     return total

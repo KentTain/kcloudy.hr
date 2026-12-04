@@ -183,11 +183,11 @@ class LeaveRequestService:
         leave_type: LeaveType,
     ) -> None:
         """发起统一流程审批实例并回写关联 ID（fail-loud：发起失败整体回滚提交）"""
-        from hr.services.leave_workflow_template import (
+        from hr.services.workflow_client import get_workflow_client
+        from workflow.services.leave_workflow_template import (
             LEAVE_REQUEST_BIZ_TYPE,
             LEAVE_REQUEST_DEFINITION_KEY,
         )
-        from hr.services.workflow_client import get_workflow_client
 
         unit_label = "天" if leave_type.unit == "day" else "小时"
         result = await get_workflow_client().start_instance(
@@ -228,8 +228,8 @@ class LeaveRequestService:
         """联动终止流程实例（fail-loud：终止失败整体回滚撤销；终态事件回写被幂等守卫跳过）"""
         if not request.workflow_instance_id:
             return
-        from hr.services.leave_workflow_template import LEAVE_REQUEST_BIZ_TYPE
         from hr.services.workflow_client import get_workflow_client
+        from workflow.services.leave_workflow_template import LEAVE_REQUEST_BIZ_TYPE
 
         employee = await session.get(Employee, request.employee_id)
         await get_workflow_client().terminate_instance_by_biz(

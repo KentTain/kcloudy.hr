@@ -105,7 +105,7 @@ async def _balance(session: AsyncSession, employee_id: str, leave_type: LeaveTyp
 
 
 async def _provision_flow(session: AsyncSession) -> None:
-    from hr.services.leave_workflow_template import provision_leave_request_flow
+    from workflow.services.leave_workflow_template import provision_leave_request_flow
 
     assert await provision_leave_request_flow(session, TENANT) is True
 
