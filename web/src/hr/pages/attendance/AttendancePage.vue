@@ -117,8 +117,20 @@ async function loadStats() {
 /* ── 考勤记录列表 ── */
 
 const columns = ref<ColumnDef<AttendanceRecord>[]>([
-  { accessorKey: "employee_no", header: "工号", size: 100 },
-  { accessorKey: "employee_name", header: "姓名", size: 100 },
+  {
+    accessorKey: "employee_name",
+    header: "姓名",
+    size: 130,
+    cell: ({ row }) =>
+      h("div", { class: "flex flex-col" }, [
+        h("span", { class: "font-medium" }, row.original.employee_name),
+        h(
+          "span",
+          { class: "text-muted-foreground font-mono text-xs" },
+          row.original.employee_no ?? "--"
+        ),
+      ]),
+  },
   { id: "org", header: "部门", size: 120, cell: ({ row }) => orgNameOf(row.original.org_id) },
   { accessorKey: "work_date", header: "日期", size: 110 },
   {

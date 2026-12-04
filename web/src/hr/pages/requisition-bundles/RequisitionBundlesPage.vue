@@ -73,12 +73,15 @@ function handleResetFilters() {
 const columns = computed<ColumnDef<RequisitionBundleListItem>[]>(
   () =>
     [
-      { accessorKey: "req_no", header: "需求编号", size: 140 },
       {
         accessorKey: "title",
         header: "职位名称",
         size: 180,
-        cell: ({ row }) => h("span", { class: "font-medium" }, row.original.title),
+        cell: ({ row }) =>
+          h("div", { class: "flex flex-col" }, [
+            h("span", { class: "font-medium" }, row.original.title),
+            h("span", { class: "text-muted-foreground font-mono text-xs" }, row.original.req_no),
+          ]),
       },
       {
         accessorKey: "org_id",

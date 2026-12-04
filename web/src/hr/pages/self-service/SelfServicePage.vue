@@ -331,8 +331,15 @@ function orgNameOf(orgId: string | null): string {
 }
 
 const teamColumns: ColumnDef<TeamEmployee>[] = [
-  { accessorKey: "employee_no", header: "工号" },
-  { accessorKey: "name", header: "姓名" },
+  {
+    accessorKey: "name",
+    header: "姓名",
+    cell: ({ row }) =>
+      h("div", { class: "flex flex-col" }, [
+        h("span", { class: "font-medium" }, row.original.name),
+        h("span", { class: "text-muted-foreground font-mono text-xs" }, row.original.employee_no),
+      ]),
+  },
   {
     id: "org",
     header: "部门",

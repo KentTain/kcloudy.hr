@@ -157,23 +157,29 @@ const listRows = ref<Employee[]>([]);
 const columns = computed<ColumnDef<Employee>[]>(
   () =>
     [
-      { accessorKey: "employee_no", header: "工号", size: 110 },
       {
         accessorKey: "name",
         header: "姓名",
-        size: 130,
+        size: 150,
         cell: ({ row }) =>
-          h(
-            "button",
-            {
-              class: "text-primary hover:text-primary/80 hover:underline",
-              "data-testid": "employee-name-link",
-              type: "button",
-              onClick: () => openDetail(row.original),
-            },
-            // 原生元素不接受函数 children（会被当作插槽忽略导致整列空白，F-017）
-            row.original.name ?? "--"
-          ),
+          h("div", { class: "flex flex-col gap-0.5" }, [
+            h(
+              "button",
+              {
+                class: "w-fit text-primary hover:text-primary/80 hover:underline",
+                "data-testid": "employee-name-link",
+                type: "button",
+                onClick: () => openDetail(row.original),
+              },
+              // 原生元素不接受函数 children（会被当作插槽忽略导致整列空白，F-017）
+              row.original.name ?? "--"
+            ),
+            h(
+              "span",
+              { class: "text-muted-foreground font-mono text-xs" },
+              row.original.employee_no
+            ),
+          ]),
       },
       {
         accessorKey: "org_id",

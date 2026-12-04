@@ -128,8 +128,16 @@ const ALL = "__all__";
 const activeTab = ref("types");
 
 const typeColumns = ref<ColumnDef<LeaveType>[]>([
-  { accessorKey: "code", header: "编码", size: 140 },
-  { accessorKey: "name", header: "名称", size: 120 },
+  {
+    accessorKey: "name",
+    header: "名称",
+    size: 180,
+    cell: ({ row }) =>
+      h("div", { class: "flex flex-col" }, [
+        h("span", { class: "font-medium" }, row.original.name),
+        h("span", { class: "text-muted-foreground font-mono text-xs" }, row.original.code),
+      ]),
+  },
   { id: "unit", header: "单位", size: 80, cell: ({ row }) => LEAVE_UNIT_LABELS[row.original.unit] },
   {
     id: "paid",
@@ -287,8 +295,20 @@ const typeFilterOptions = computed(() => [
 ]);
 
 const reqColumns = ref<ColumnDef<LeaveRequest>[]>([
-  { accessorKey: "employee_no", header: "工号", size: 100 },
-  { accessorKey: "employee_name", header: "姓名", size: 100 },
+  {
+    accessorKey: "employee_name",
+    header: "姓名",
+    size: 130,
+    cell: ({ row }) =>
+      h("div", { class: "flex flex-col" }, [
+        h("span", { class: "font-medium" }, row.original.employee_name),
+        h(
+          "span",
+          { class: "text-muted-foreground font-mono text-xs" },
+          row.original.employee_no ?? "--"
+        ),
+      ]),
+  },
   { id: "org", header: "部门", size: 110, cell: ({ row }) => orgNameOf(row.original.org_id) },
   {
     id: "leave_type",
@@ -430,8 +450,20 @@ const yearOptions = [currentYear, currentYear - 1, currentYear - 2].map((year) =
 }));
 
 const balColumns = ref<ColumnDef<LeaveBalance>[]>([
-  { accessorKey: "employee_no", header: "工号", size: 100 },
-  { accessorKey: "employee_name", header: "姓名", size: 100 },
+  {
+    accessorKey: "employee_name",
+    header: "姓名",
+    size: 130,
+    cell: ({ row }) =>
+      h("div", { class: "flex flex-col" }, [
+        h("span", { class: "font-medium" }, row.original.employee_name),
+        h(
+          "span",
+          { class: "text-muted-foreground font-mono text-xs" },
+          row.original.employee_no ?? "--"
+        ),
+      ]),
+  },
   { id: "org", header: "部门", size: 110, cell: ({ row }) => orgNameOf(row.original.org_id) },
   {
     id: "leave_type",

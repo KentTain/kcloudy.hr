@@ -72,8 +72,16 @@ function ruleTextOf(item: SalaryItem): string {
 const columns = computed<ColumnDef<SalaryItem>[]>(
   () =>
     [
-      { accessorKey: "code", header: "编码", size: 140 },
-      { accessorKey: "name", header: "名称", size: 160 },
+      {
+        accessorKey: "name",
+        header: "名称",
+        size: 180,
+        cell: ({ row }) =>
+          h("div", { class: "flex flex-col" }, [
+            h("span", { class: "font-medium" }, row.original.name),
+            h("span", { class: "text-muted-foreground font-mono text-xs" }, row.original.code),
+          ]),
+      },
       {
         accessorKey: "category",
         header: "类别",

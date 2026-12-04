@@ -83,8 +83,20 @@ function envelope<T>(
 }
 
 const columns = ref<ColumnDef<ApprovalRequestItem>[]>([
-  { accessorKey: "employee_no", header: "工号", size: 100 },
-  { accessorKey: "employee_name", header: "姓名", size: 100 },
+  {
+    accessorKey: "employee_name",
+    header: "姓名",
+    size: 130,
+    cell: ({ row }) =>
+      h("div", { class: "flex flex-col" }, [
+        h("span", { class: "font-medium" }, row.original.employee_name),
+        h(
+          "span",
+          { class: "text-muted-foreground font-mono text-xs" },
+          row.original.employee_no ?? "--"
+        ),
+      ]),
+  },
   { accessorKey: "title", header: "单据标题", size: 200 },
   {
     accessorKey: "biz_type",

@@ -98,8 +98,16 @@ function handleResetFilters() {
 const columns = computed<ColumnDef<Position>[]>(
   () =>
     [
-      { accessorKey: "code", header: "岗位编码", size: 120 },
-      { accessorKey: "name", header: "岗位名称", size: 150 },
+      {
+        accessorKey: "name",
+        header: "岗位名称",
+        size: 180,
+        cell: ({ row }) =>
+          h("div", { class: "flex flex-col" }, [
+            h("span", { class: "font-medium" }, row.original.name),
+            h("span", { class: "text-muted-foreground font-mono text-xs" }, row.original.code),
+          ]),
+      },
       {
         accessorKey: "org_id",
         header: "所属组织",
