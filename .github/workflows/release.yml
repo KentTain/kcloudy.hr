@@ -90,10 +90,15 @@ jobs:
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "release_tag=${RELEASE_TAG}" >> "$GITHUB_OUTPUT"
           export DOCKER_BUILDKIT=1
+          # 应用切换入口与跨部署地址为 Vite 构建期烘焙（hr-frontend-builder ARG 链）：
+          # 不传则 hr 域「AI 及本体」入口恒隐藏。生产域名固化（与主仓 release.yml
+          # 同惯例；hr 业务域名红线见 docker/AGENTS.md）
           docker build \
             --file "${MAIN_REPO_DIR}/server/python/Dockerfile" \
             --target production-hr-web \
             --build-arg BUILD_MODULES=hr,tenant,iam \
+            --build-arg VITE_APP_PLATFORM_URL=https://platform.kcloudy.com \
+            --build-arg VITE_APP_HR_URL=https://hr.kcloudy.com \
             -t "${IMAGE}:${TAG}" -t "${IMAGE}:latest" \
             "${MAIN_REPO_DIR}"
           docker push "${IMAGE}:${TAG}"
