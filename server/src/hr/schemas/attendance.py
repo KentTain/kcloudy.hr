@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from datetime import date, datetime
 
+from pydantic import Field
+
 from framework.schemas import BaseModel
 
 
@@ -11,6 +13,8 @@ from framework.schemas import BaseModel
 
 
 class AttendanceRecordResponse(BaseModel):
+    """考勤记录"""
+
     id: str
     employee_id: str
     employee_no: str | None = None
@@ -27,6 +31,8 @@ class AttendanceRecordResponse(BaseModel):
 
 
 class AttendanceRecordPaginatedListResponse(BaseModel):
+    """考勤记录分页列表"""
+
     total: int
     items: list[AttendanceRecordResponse]
 
@@ -37,28 +43,36 @@ class AttendanceRecordPaginatedListResponse(BaseModel):
 class AttendanceStatsCards(BaseModel):
     """统计卡（随筛选联动）"""
 
-    total_records: int
-    attendance_count: int  # 出勤人次 = normal/late/early_leave/late_early/missing_card
-    late_count: int  # 迟到人次 = late/late_early
-    early_leave_count: int  # 早退人次 = early_leave/late_early
-    absent_count: int  # 缺勤人次 = absent
-    attendance_rate: float | None = None  # 出勤率（百分数，如 97.56；无记录为 None）
+    total_records: int = Field(..., description="考勤记录总数")
+    attendance_count: int = Field(
+        ..., description="出勤人次（normal/late/early_leave/late_early/missing_card）"
+    )
+    late_count: int = Field(..., description="迟到人次（late/late_early）")
+    early_leave_count: int = Field(
+        ..., description="早退人次（early_leave/late_early）"
+    )
+    absent_count: int = Field(..., description="缺勤人次（absent）")
+    attendance_rate: float | None = Field(
+        None, description="出勤率（百分数，无记录为空）"
+    )
 
 
 class AttendanceOrgStat(BaseModel):
     """部门统计行（部门名称经 iam 组织信息渲染）"""
 
-    org_id: str
-    total_records: int
-    attendance_count: int
-    late_count: int
-    early_leave_count: int
-    missing_card_count: int
-    absent_count: int
-    attendance_rate: float | None = None
+    org_id: str = Field(..., description="部门 ID")
+    total_records: int = Field(..., description="考勤记录总数")
+    attendance_count: int = Field(..., description="出勤人次")
+    late_count: int = Field(..., description="迟到人次")
+    early_leave_count: int = Field(..., description="早退人次")
+    missing_card_count: int = Field(..., description="缺卡人次")
+    absent_count: int = Field(..., description="缺勤人次")
+    attendance_rate: float | None = Field(None, description="出勤率（百分数）")
 
 
 class AttendanceStatsResponse(BaseModel):
+    """考勤总览统计"""
+
     cards: AttendanceStatsCards
     org_slices: list[AttendanceOrgStat]
 
@@ -69,17 +83,23 @@ class AttendanceStatsResponse(BaseModel):
 class AttendanceRowResult(BaseModel):
     """导入行级校验明细（data 承载解析出的标准字段值，供确认导入落库）"""
 
-    row_index: int
-    employee_no: str | None = None
-    employee_name: str | None = None
-    work_date: str | None = None
-    parseable: bool = True  # 可解析（可导入）
-    error: str | None = None  # 未匹配员工/字段缺失/格式错误原因
-    selected: bool = True  # AI 通道勾选状态（默认勾选可解析行）
-    data: dict | None = None  # 标准字段值（employee_no/work_date/check_in/...）
+    row_index: int = Field(..., description="行序号")
+    employee_no: str | None = Field(None, description="员工工号")
+    employee_name: str | None = Field(None, description="员工姓名")
+    work_date: str | None = Field(None, description="工作日期")
+    parseable: bool = Field(True, description="是否可解析（可导入）")
+    error: str | None = Field(
+        None, description="失败原因（未匹配员工/字段缺失/格式错误）"
+    )
+    selected: bool = Field(True, description="AI 通道勾选状态（默认勾选可解析行）")
+    data: dict | None = Field(
+        None, description="标准字段值（employee_no/work_date/check_in/...）"
+    )
 
 
 class AttendanceBatchResponse(BaseModel):
+    """考勤导入批次"""
+
     id: str
     channel: str  # excel/ai
     status: str  # pending/parsing/parsed/completed/failed
@@ -97,9 +117,9 @@ class AttendanceBatchResponse(BaseModel):
 class AttendanceImportResult(BaseModel):
     """Excel 导入（dryRun 预检 / 正式导入）结果"""
 
-    batch_id: str
-    dry_run: bool
-    row_results: list[AttendanceRowResult]
-    new_count: int = 0
-    overwrite_count: int = 0
-    fail_count: int = 0
+    batch_id: str = Field(..., description="批次 ID")
+    dry_run: bool = Field(..., description="是否预检（dryRun 不落库）")
+    row_results: list[AttendanceRowResult] = Field(..., description="行级校验明细")
+    new_count: int = Field(0, description="新增记录数")
+    overwrite_count: int = Field(0, description="覆盖记录数")
+    fail_count: int = Field(0, description="失败行数")

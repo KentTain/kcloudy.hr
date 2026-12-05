@@ -2,16 +2,18 @@
 
 from datetime import date
 
+from pydantic import Field
+
 from framework.schemas import BaseModel, BasePaginatedQuery
 
 
 class EmployeePaginatedQuery(BasePaginatedQuery):
     """员工分页查询"""
 
-    org_id: str | None = None
-    status: str | None = None
-    position_id: str | None = None
-    job_level: str | None = None
+    org_id: str | None = Field(None, description="部门 ID")
+    status: str | None = Field(None, description="员工状态")
+    position_id: str | None = Field(None, description="岗位 ID")
+    job_level: str | None = Field(None, description="职级")
 
 
 class EmployeeStatsResponse(BaseModel):
@@ -26,37 +28,41 @@ class EmployeeStatsResponse(BaseModel):
 class EmployeeCreate(BaseModel):
     """入职建档"""
 
-    name: str
-    gender: str | None = None
-    birth_date: date | None = None
-    id_card: str | None = None
-    bank_card: str | None = None
-    bank_name: str | None = None
-    phone: str | None = None
-    work_email: str | None = None
-    org_id: str | None = None
-    position_id: str | None = None
-    job_level: str | None = None
-    status: str = "pending"
-    hire_date: date
-    attribute_values: dict[str, object] | None = None
+    name: str = Field(..., description="员工姓名")
+    gender: str | None = Field(None, description="性别")
+    birth_date: date | None = Field(None, description="出生日期")
+    id_card: str | None = Field(None, description="身份证号（敏感字段）")
+    bank_card: str | None = Field(None, description="银行卡号（敏感字段）")
+    bank_name: str | None = Field(None, description="开户行")
+    phone: str | None = Field(None, description="手机号")
+    work_email: str | None = Field(None, description="工作邮箱")
+    org_id: str | None = Field(None, description="部门 ID")
+    position_id: str | None = Field(None, description="岗位 ID")
+    job_level: str | None = Field(None, description="职级")
+    status: str = Field("pending", description="员工状态")
+    hire_date: date = Field(..., description="入职日期")
+    attribute_values: dict[str, object] | None = Field(None, description="扩展属性值表")
 
 
 class EmployeeUpdate(BaseModel):
     """员工编辑（敏感字段提交掩码/空表示保留原值）"""
 
-    name: str | None = None
-    gender: str | None = None
-    birth_date: date | None = None
-    id_card: str | None = None
-    bank_card: str | None = None
-    bank_name: str | None = None
-    phone: str | None = None
-    work_email: str | None = None
-    org_id: str | None = None
-    position_id: str | None = None
-    job_level: str | None = None
-    status: str | None = None
+    name: str | None = Field(None, description="员工姓名")
+    gender: str | None = Field(None, description="性别")
+    birth_date: date | None = Field(None, description="出生日期")
+    id_card: str | None = Field(
+        None, description="身份证号（敏感字段，掩码/空保留原值）"
+    )
+    bank_card: str | None = Field(
+        None, description="银行卡号（敏感字段，掩码/空保留原值）"
+    )
+    bank_name: str | None = Field(None, description="开户行")
+    phone: str | None = Field(None, description="手机号")
+    work_email: str | None = Field(None, description="工作邮箱")
+    org_id: str | None = Field(None, description="部门 ID")
+    position_id: str | None = Field(None, description="岗位 ID")
+    job_level: str | None = Field(None, description="职级")
+    status: str | None = Field(None, description="员工状态")
 
 
 class EmployeeResponse(BaseModel):
@@ -82,8 +88,8 @@ class EmployeeResponse(BaseModel):
 class SensitiveView(BaseModel):
     """敏感字段明文视图（有 hr:employee:sensitive 权限时返回，明文查看写审计）"""
 
-    id_card: str | None = None
-    bank_card: str | None = None
+    id_card: str | None = Field(None, description="身份证号明文")
+    bank_card: str | None = Field(None, description="银行卡号明文")
 
 
 class EmployeeDetailResponse(EmployeeResponse):
@@ -107,33 +113,33 @@ class AccountOpenResponse(BaseModel):
 class EmployeeImportRow(BaseModel):
     """批量导入行"""
 
-    name: str
-    gender: str | None = None
-    birth_date: date | None = None
-    id_card: str | None = None
-    phone: str | None = None
-    work_email: str | None = None
-    org_id: str | None = None
-    position_id: str | None = None
-    job_level: str | None = None
-    hire_date: date
-    status: str = "pending"
+    name: str = Field(..., description="员工姓名")
+    gender: str | None = Field(None, description="性别")
+    birth_date: date | None = Field(None, description="出生日期")
+    id_card: str | None = Field(None, description="身份证号（敏感字段）")
+    phone: str | None = Field(None, description="手机号")
+    work_email: str | None = Field(None, description="工作邮箱")
+    org_id: str | None = Field(None, description="部门 ID")
+    position_id: str | None = Field(None, description="岗位 ID")
+    job_level: str | None = Field(None, description="职级")
+    hire_date: date = Field(..., description="入职日期")
+    status: str = Field("pending", description="员工状态")
 
 
 class EmployeeImportRequest(BaseModel):
     """批量导入请求（dryRun 预检不落库）"""
 
-    dry_run: bool = False
-    rows: list[EmployeeImportRow]
+    dry_run: bool = Field(False, description="是否预检（dryRun 不落库）")
+    rows: list[EmployeeImportRow] = Field(..., description="导入数据行")
 
 
 class EmployeeImportRowResult(BaseModel):
     """导入行结果"""
 
-    row_index: int
-    success: bool
-    employee_no: str | None = None
-    error: str | None = None
+    row_index: int = Field(..., description="行序号")
+    success: bool = Field(..., description="是否成功")
+    employee_no: str | None = Field(None, description="生成的员工工号")
+    error: str | None = Field(None, description="失败原因")
 
 
 class EmployeeImportResponse(BaseModel):

@@ -2,6 +2,8 @@
 
 from datetime import date
 
+from pydantic import Field
+
 from framework.schemas import BaseModel
 
 from hr.schemas.employee import EmployeeStatsResponse
@@ -10,24 +12,27 @@ from hr.schemas.employee import EmployeeStatsResponse
 class MetricRef(BaseModel):
     """指标口径引用（与 ontology 治理目录同源，ontology 缺席回退内置说明）"""
 
-    metric: str  # attrition_rate / headcount_gap / perf_rating_distribution
-    display_name: str
-    description: str
-    source: str  # ontology / builtin
+    metric: str = Field(
+        ...,
+        description="指标键（attrition_rate/headcount_gap/perf_rating_distribution）",
+    )
+    display_name: str = Field(..., description="指标显示名")
+    description: str = Field(..., description="指标口径说明")
+    source: str = Field(..., description="口径来源（ontology/builtin）")
 
 
 class TrendPoint(BaseModel):
     """在编趋势点（按月，月末口径）"""
 
-    month: str  # YYYY-MM
-    count: int
+    month: str = Field(..., description="月份（YYYY-MM）")
+    count: int = Field(..., description="在编人数")
 
 
 class OrgDistributionItem(BaseModel):
     """组织分布（按在编人数）"""
 
-    org_id: str | None = None
-    count: int
+    org_id: str | None = Field(None, description="部门 ID")
+    count: int = Field(..., description="在编人数")
 
 
 class OverviewResponse(BaseModel):
@@ -42,13 +47,15 @@ class OverviewResponse(BaseModel):
 class TurnoverPoint(BaseModel):
     """离职率序列点：离职率 = 当月离职人数 / 当月平均在编（百分数）"""
 
-    month: str  # YYYY-MM
-    offboarded: int
-    avg_headcount: int
-    rate: float | None = None
+    month: str = Field(..., description="月份（YYYY-MM）")
+    offboarded: int = Field(..., description="当月离职人数")
+    avg_headcount: int = Field(..., description="当月平均在编人数")
+    rate: float | None = Field(None, description="离职率（百分数）")
 
 
 class TurnoverResponse(BaseModel):
+    """离职率序列"""
+
     points: list[TurnoverPoint]
     metric_ref: MetricRef | None = None
 
@@ -56,18 +63,20 @@ class TurnoverResponse(BaseModel):
 class FunnelStageCount(BaseModel):
     """漏斗阶段计数（按投递申请计，与候选人页口径一致）"""
 
-    stage: str
-    count: int
+    stage: str = Field(..., description="投递阶段")
+    count: int = Field(..., description="投递申请数")
 
 
 class ChannelStageCount(BaseModel):
     """分渠道各阶段计数（渠道=候选人来源渠道；转化率前端逐段计算）"""
 
-    channel: str | None = None
-    stages: dict[str, int]
+    channel: str | None = Field(None, description="来源渠道")
+    stages: dict[str, int] = Field(..., description="各阶段计数（键=投递阶段）")
 
 
 class RecruitingReportResponse(BaseModel):
+    """招聘报表（漏斗 + 分渠道阶段计数）"""
+
     funnel: list[FunnelStageCount]
     channels: list[ChannelStageCount]
 
@@ -75,11 +84,11 @@ class RecruitingReportResponse(BaseModel):
 class CompDistItem(BaseModel):
     """薪酬分布聚合项（脱敏：仅 min/mid/max，无个人粒度）"""
 
-    key: str | None = None  # job_level 或 org_id
-    count: int
-    min_amount: float
-    mid_amount: float
-    max_amount: float
+    key: str | None = Field(None, description="分组键（job_level 或 org_id）")
+    count: int = Field(..., description="人数")
+    min_amount: float = Field(..., description="最低薪酬总额（元/月）")
+    mid_amount: float = Field(..., description="中位薪酬总额（元/月）")
+    max_amount: float = Field(..., description="最高薪酬总额（元/月）")
 
 
 class CompDistResponse(BaseModel):
@@ -92,12 +101,12 @@ class CompDistResponse(BaseModel):
 class CyclePerformanceItem(BaseModel):
     """closed 周期绩效汇总（评级分布按 calibrated_rating 优先回退 rating）"""
 
-    cycle_id: str
-    cycle_name: str
-    end_date: date | None = None
-    total: int
-    avg_score: float | None = None
-    ratings: dict[str, int]
+    cycle_id: str = Field(..., description="考核周期 ID")
+    cycle_name: str = Field(..., description="周期名称")
+    end_date: date | None = Field(None, description="周期结束日期")
+    total: int = Field(..., description="参评人数")
+    avg_score: float | None = Field(None, description="平均分")
+    ratings: dict[str, int] = Field(..., description="评级人数分布（键=评级）")
 
 
 class PerformanceReportResponse(BaseModel):
@@ -110,13 +119,13 @@ class PerformanceReportResponse(BaseModel):
 class AttritionRiskItem(BaseModel):
     """离职风险名单项（规则加权评分，实时计算）"""
 
-    employee_id: str
-    employee_no: str | None = None
-    name: str
-    org_id: str | None = None
-    score: int
-    level: str  # high / mid / low
-    factors: list[str]
+    employee_id: str = Field(..., description="员工 ID")
+    employee_no: str | None = Field(None, description="员工工号")
+    name: str = Field(..., description="员工姓名")
+    org_id: str | None = Field(None, description="部门 ID")
+    score: int = Field(..., description="风险分")
+    level: str = Field(..., description="风险等级（high/mid/low）")
+    factors: list[str] = Field(..., description="风险因子清单")
 
 
 class AttritionRiskResponse(BaseModel):
@@ -129,7 +138,7 @@ class AttritionRiskResponse(BaseModel):
 class ReportAskRequest(BaseModel):
     """NL 问数请求"""
 
-    question: str
+    question: str = Field(..., description="自然语言问题")
 
 
 class ReportAskResponse(BaseModel):

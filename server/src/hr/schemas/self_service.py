@@ -5,20 +5,28 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Any
 
+from pydantic import Field
+
 from framework.schemas import BaseModel
 
 
 class ChangeRequestItem(BaseModel):
-    definition_id: str
-    new_value: Any = None
+    """变更申请项（单属性字段变更）"""
+
+    definition_id: str = Field(..., description="属性定义 ID")
+    new_value: Any = Field(None, description="变更后属性值")
 
 
 class ChangeRequestCreate(BaseModel):
-    title: str
-    changes: list[ChangeRequestItem]
+    """自助变更申请创建"""
+
+    title: str = Field(..., description="申请标题")
+    changes: list[ChangeRequestItem] = Field(..., description="变更项清单")
 
 
 class TeamReviewScoreUpdate(BaseModel):
-    score: Decimal
-    rating: str  # S/A/B/C/D
-    self_score: Decimal | None = None
+    """团队评分提交"""
+
+    score: Decimal = Field(..., description="评分")
+    rating: str = Field(..., description="评级（S/A/B/C/D）")
+    self_score: Decimal | None = Field(None, description="自评分")
