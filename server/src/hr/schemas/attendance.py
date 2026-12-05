@@ -15,26 +15,29 @@ from framework.schemas import BaseModel
 class AttendanceRecordResponse(BaseModel):
     """考勤记录"""
 
-    id: str
-    employee_id: str
-    employee_no: str | None = None
-    employee_name: str | None = None
-    org_id: str | None = None
-    work_date: date
-    check_in_time: datetime | None = None
-    check_out_time: datetime | None = None
-    work_hours: float | None = None  # 小时
-    overtime_hours: float | None = None  # 小时
-    status: str  # normal/late/early_leave/late_early/absent/missing_card/leave/trip
-    source: str  # excel/ai/leave
-    remark: str | None = None
+    id: str = Field(..., description="考勤记录 ID")
+    employee_id: str = Field(..., description="员工 ID")
+    employee_no: str | None = Field(None, description="员工工号")
+    employee_name: str | None = Field(None, description="员工姓名")
+    org_id: str | None = Field(None, description="部门 ID")
+    work_date: date = Field(..., description="工作日期")
+    check_in_time: datetime | None = Field(None, description="签到时间")
+    check_out_time: datetime | None = Field(None, description="签退时间")
+    work_hours: float | None = Field(None, description="工作时长（小时）")
+    overtime_hours: float | None = Field(None, description="加班时长（小时）")
+    status: str = Field(
+        ...,
+        description="考勤状态（normal/late/early_leave/late_early/absent/missing_card/leave/trip）",
+    )
+    source: str = Field(..., description="记录来源（excel/ai/leave）")
+    remark: str | None = Field(None, description="备注")
 
 
 class AttendanceRecordPaginatedListResponse(BaseModel):
     """考勤记录分页列表"""
 
-    total: int
-    items: list[AttendanceRecordResponse]
+    total: int = Field(..., description="总数")
+    items: list[AttendanceRecordResponse] = Field(..., description="列表数据")
 
 
 # --------------------------------------------------------------------- 总览统计
@@ -73,8 +76,8 @@ class AttendanceOrgStat(BaseModel):
 class AttendanceStatsResponse(BaseModel):
     """考勤总览统计"""
 
-    cards: AttendanceStatsCards
-    org_slices: list[AttendanceOrgStat]
+    cards: AttendanceStatsCards = Field(..., description="统计卡")
+    org_slices: list[AttendanceOrgStat] = Field(..., description="部门统计列表")
 
 
 # --------------------------------------------------------------------- 导入批次
@@ -100,18 +103,22 @@ class AttendanceRowResult(BaseModel):
 class AttendanceBatchResponse(BaseModel):
     """考勤导入批次"""
 
-    id: str
-    channel: str  # excel/ai
-    status: str  # pending/parsing/parsed/completed/failed
-    file_id: str | None = None
-    filename: str | None = None
-    field_mapping: dict | None = None
-    row_results: list[AttendanceRowResult] | None = None
-    new_count: int = 0
-    overwrite_count: int = 0
-    discard_count: int = 0
-    fail_count: int = 0
-    created_at: datetime | None = None
+    id: str = Field(..., description="批次 ID")
+    channel: str = Field(..., description="导入通道（excel/ai）")
+    status: str = Field(
+        ..., description="批次状态（pending/parsing/parsed/completed/failed）"
+    )
+    file_id: str | None = Field(None, description="文件 ID")
+    filename: str | None = Field(None, description="文件名")
+    field_mapping: dict | None = Field(None, description="字段映射")
+    row_results: list[AttendanceRowResult] | None = Field(
+        None, description="行级校验明细"
+    )
+    new_count: int = Field(0, description="新增记录数")
+    overwrite_count: int = Field(0, description="覆盖记录数")
+    discard_count: int = Field(0, description="丢弃记录数")
+    fail_count: int = Field(0, description="失败记录数")
+    created_at: datetime | None = Field(None, description="创建时间")
 
 
 class AttendanceImportResult(BaseModel):

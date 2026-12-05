@@ -32,42 +32,46 @@ class ApprovalTransferRequest(BaseModel):
 class ApprovalActionResponse(BaseModel):
     """审批流水动作"""
 
-    id: str
-    action: str  # submit/approve/reject/cancel
-    actor_id: str | None = None
-    comment: str | None = None
-    created_at: datetime | None = None
+    id: str = Field(..., description="审批流水 ID")
+    action: str = Field(..., description="动作类型（submit/approve/reject/cancel）")
+    actor_id: str | None = Field(None, description="操作人 ID")
+    comment: str | None = Field(None, description="审批意见")
+    created_at: datetime | None = Field(None, description="创建时间")
 
 
 class ApprovalRequestResponse(BaseModel):
     """审批请求"""
 
-    id: str
-    biz_type: str
-    biz_ref_id: str | None = None
-    applicant_employee_id: str
-    employee_no: str | None = None
-    employee_name: str | None = None
-    org_id: str | None = None
-    applicant_user_id: str | None = None
-    owner_id: str | None = None
-    title: str
-    payload: dict | None = None
-    status: str  # pending/approved/rejected/cancelled
-    approver_id: str | None = None
-    approve_comment: str | None = None
-    approved_at: datetime | None = None
-    created_at: datetime | None = None
+    id: str = Field(..., description="审批请求 ID")
+    biz_type: str = Field(..., description="业务类型")
+    biz_ref_id: str | None = Field(None, description="业务单据 ID")
+    applicant_employee_id: str = Field(..., description="申请人员工 ID")
+    employee_no: str | None = Field(None, description="员工工号")
+    employee_name: str | None = Field(None, description="员工姓名")
+    org_id: str | None = Field(None, description="部门 ID")
+    applicant_user_id: str | None = Field(None, description="申请人用户 ID")
+    owner_id: str | None = Field(None, description="归属人 ID")
+    title: str = Field(..., description="标题")
+    payload: dict | None = Field(None, description="业务数据")
+    status: str = Field(
+        ..., description="审批状态（pending/approved/rejected/cancelled）"
+    )
+    approver_id: str | None = Field(None, description="审批人 ID")
+    approve_comment: str | None = Field(None, description="审批意见")
+    approved_at: datetime | None = Field(None, description="审批时间")
+    created_at: datetime | None = Field(None, description="创建时间")
 
 
 class ApprovalRequestDetailResponse(ApprovalRequestResponse):
     """审批请求详情"""
 
-    actions: list[ApprovalActionResponse] = []
+    actions: list[ApprovalActionResponse] = Field(
+        default_factory=list, description="审批流水列表"
+    )
 
 
 class ApprovalRequestPaginatedListResponse(BaseModel):
     """审批请求分页列表"""
 
-    total: int
-    items: list[ApprovalRequestResponse]
+    total: int = Field(..., description="总数")
+    items: list[ApprovalRequestResponse] = Field(..., description="列表数据")

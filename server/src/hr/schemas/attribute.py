@@ -25,10 +25,10 @@ class FieldGroupUpdate(BaseModel):
 class FieldGroupResponse(BaseModel):
     """属性组"""
 
-    id: str
-    code: str
-    name: str
-    sort: int
+    id: str = Field(..., description="属性组 ID")
+    code: str = Field(..., description="属性组编码")
+    name: str = Field(..., description="属性组名称")
+    sort: int = Field(..., description="排序号")
 
 
 class FieldDefinitionCreate(BaseModel):
@@ -57,14 +57,14 @@ class FieldDefinitionUpdate(BaseModel):
 class FieldDefinitionResponse(BaseModel):
     """属性定义"""
 
-    id: str
-    group_id: str
-    name: str
-    data_type: str
-    ext_data: dict[str, Any] | None = None
-    is_require: bool
-    can_edit: bool
-    sort: int
+    id: str = Field(..., description="属性定义 ID")
+    group_id: str = Field(..., description="所属属性组 ID")
+    name: str = Field(..., description="属性名称")
+    data_type: str = Field(..., description="数据类型")
+    ext_data: dict[str, Any] | None = Field(None, description="扩展配置（控件/选项等）")
+    is_require: bool = Field(..., description="是否必填")
+    can_edit: bool = Field(..., description="是否可编辑")
+    sort: int = Field(..., description="排序号")
 
 
 class AttributeValueItem(BaseModel):

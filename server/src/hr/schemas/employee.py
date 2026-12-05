@@ -19,10 +19,10 @@ class EmployeePaginatedQuery(BasePaginatedQuery):
 class EmployeeStatsResponse(BaseModel):
     """员工统计卡（在编/试用/本月新入职/离职率）"""
 
-    active_count: int = 0
-    probation_count: int = 0
-    month_hired_count: int = 0
-    turnover_rate: float = 0.0
+    active_count: int = Field(0, description="在编人数")
+    probation_count: int = Field(0, description="试用人数")
+    month_hired_count: int = Field(0, description="本月新入职人数")
+    turnover_rate: float = Field(0.0, description="离职率（百分数）")
 
 
 class EmployeeCreate(BaseModel):
@@ -68,21 +68,21 @@ class EmployeeUpdate(BaseModel):
 class EmployeeResponse(BaseModel):
     """员工列表项"""
 
-    id: str
-    employee_no: str
-    name: str
-    gender: str | None = None
-    phone: str | None = None
-    work_email: str | None = None
-    org_id: str | None = None
-    position_id: str | None = None
-    job_level: str | None = None
-    status: str
-    hire_date: date
-    regular_date: date | None = None
-    offboard_date: date | None = None
-    user_id: str | None = None
-    has_account: bool = False
+    id: str = Field(..., description="员工 ID")
+    employee_no: str = Field(..., description="员工工号")
+    name: str = Field(..., description="员工姓名")
+    gender: str | None = Field(None, description="性别")
+    phone: str | None = Field(None, description="手机号")
+    work_email: str | None = Field(None, description="工作邮箱")
+    org_id: str | None = Field(None, description="部门 ID")
+    position_id: str | None = Field(None, description="岗位 ID")
+    job_level: str | None = Field(None, description="职级")
+    status: str = Field(..., description="员工状态")
+    hire_date: date = Field(..., description="入职日期")
+    regular_date: date | None = Field(None, description="转正日期")
+    offboard_date: date | None = Field(None, description="离职日期")
+    user_id: str | None = Field(None, description="关联用户 ID")
+    has_account: bool = Field(False, description="是否已开通账号")
 
 
 class SensitiveView(BaseModel):
@@ -95,19 +95,19 @@ class SensitiveView(BaseModel):
 class EmployeeDetailResponse(EmployeeResponse):
     """员工详情（敏感字段掩码，明文经 sensitive 视图接口）"""
 
-    birth_date: date | None = None
-    id_card_masked: str | None = None
-    bank_card_masked: str | None = None
-    bank_name: str | None = None
+    birth_date: date | None = Field(None, description="出生日期")
+    id_card_masked: str | None = Field(None, description="身份证号（掩码）")
+    bank_card_masked: str | None = Field(None, description="银行卡号（掩码）")
+    bank_name: str | None = Field(None, description="开户行")
 
 
 class AccountOpenResponse(BaseModel):
     """开通系统账号结果（初始密码一次性回显）"""
 
-    employee_id: str
-    user_id: str
-    username: str
-    initial_password: str
+    employee_id: str = Field(..., description="员工 ID")
+    user_id: str = Field(..., description="用户 ID")
+    username: str = Field(..., description="用户名")
+    initial_password: str = Field(..., description="初始密码")
 
 
 class EmployeeImportRow(BaseModel):
@@ -145,8 +145,8 @@ class EmployeeImportRowResult(BaseModel):
 class EmployeeImportResponse(BaseModel):
     """导入结果"""
 
-    dry_run: bool
-    total: int
-    success_count: int
-    failure_count: int
-    rows: list[EmployeeImportRowResult]
+    dry_run: bool = Field(..., description="是否预检（dryRun 不落库）")
+    total: int = Field(..., description="总行数")
+    success_count: int = Field(..., description="成功行数")
+    failure_count: int = Field(..., description="失败行数")
+    rows: list[EmployeeImportRowResult] = Field(..., description="行级结果列表")

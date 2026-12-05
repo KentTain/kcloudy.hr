@@ -54,37 +54,39 @@ class RequisitionQuery(BasePaginatedQuery):
 class PostingResponse(BaseModel):
     """渠道发布记录"""
 
-    id: str
-    channel: str
-    status: str
-    external_post_id: str | None = None
-    published_at: datetime | None = None
+    id: str = Field(..., description="发布记录 ID")
+    channel: str = Field(..., description="发布渠道")
+    status: str = Field(..., description="发布状态")
+    external_post_id: str | None = Field(None, description="渠道侧帖子 ID")
+    published_at: datetime | None = Field(None, description="发布时间")
 
 
 class RequisitionResponse(BaseModel):
     """招聘需求"""
 
-    id: str
-    req_no: str
-    title: str
-    org_id: str
-    position_id: str | None = None
-    headcount: int
-    job_level: str | None = None
-    salary_min: float | None = None
-    salary_max: float | None = None
-    priority: str
-    status: str
-    jd: str | None = None
-    filled_count: int
-    postings: list[PostingResponse] = []
+    id: str = Field(..., description="需求 ID")
+    req_no: str = Field(..., description="需求编号")
+    title: str = Field(..., description="需求标题")
+    org_id: str = Field(..., description="用人部门 ID")
+    position_id: str | None = Field(None, description="岗位 ID")
+    headcount: int = Field(..., description="招聘人数")
+    job_level: str | None = Field(None, description="职级")
+    salary_min: float | None = Field(None, description="薪资下限（元/月）")
+    salary_max: float | None = Field(None, description="薪资上限（元/月）")
+    priority: str = Field(..., description="优先级（low/medium/high/urgent）")
+    status: str = Field(..., description="需求状态")
+    jd: str | None = Field(None, description="职位描述")
+    filled_count: int = Field(..., description="已入职人数")
+    postings: list[PostingResponse] = Field(
+        default_factory=list, description="渠道发布记录列表"
+    )
 
 
 class RequisitionPaginatedListResponse(BaseModel):
     """招聘需求分页列表"""
 
-    total: int
-    items: list[RequisitionResponse]
+    total: int = Field(..., description="总数")
+    items: list[RequisitionResponse] = Field(..., description="列表数据")
 
 
 class FunnelStat(BaseModel):
@@ -97,8 +99,8 @@ class FunnelStat(BaseModel):
 class FunnelResponse(BaseModel):
     """招聘漏斗统计"""
 
-    requisition_id: str | None = None
-    stats: list[FunnelStat]
+    requisition_id: str | None = Field(None, description="需求 ID（空=全量）")
+    stats: list[FunnelStat] = Field(..., description="阶段统计列表")
 
 
 # --------------------------------------------------------------------- 候选人
@@ -137,21 +139,21 @@ class CandidateQuery(BasePaginatedQuery):
 class CandidateResponse(BaseModel):
     """候选人"""
 
-    id: str
-    name: str
-    phone: str | None = None
-    email: str | None = None
-    source_channel: str | None = None
-    is_blacklist: bool
-    profile: dict | None = None
-    resume_file: str | None = None
+    id: str = Field(..., description="候选人 ID")
+    name: str = Field(..., description="候选人姓名")
+    phone: str | None = Field(None, description="手机号")
+    email: str | None = Field(None, description="邮箱")
+    source_channel: str | None = Field(None, description="来源渠道")
+    is_blacklist: bool = Field(..., description="是否拉黑")
+    profile: dict | None = Field(None, description="简历画像")
+    resume_file: str | None = Field(None, description="简历文件 ID")
 
 
 class CandidatePaginatedListResponse(BaseModel):
     """候选人分页列表"""
 
-    total: int
-    items: list[CandidateResponse]
+    total: int = Field(..., description="总数")
+    items: list[CandidateResponse] = Field(..., description="列表数据")
 
 
 class MergeSuggestion(BaseModel):
@@ -181,23 +183,25 @@ class StageHistoryEntry(BaseModel):
 class ApplicationResponse(BaseModel):
     """投递申请"""
 
-    id: str
-    candidate_id: str
-    candidate_name: str | None = None
-    requisition_id: str
-    requisition_title: str | None = None
-    stage: str
-    stage_history: list[StageHistoryEntry] = []
-    match_score: float | None = None
-    apply_time: datetime
-    employee_id: str | None = None
+    id: str = Field(..., description="投递申请 ID")
+    candidate_id: str = Field(..., description="候选人 ID")
+    candidate_name: str | None = Field(None, description="候选人姓名")
+    requisition_id: str = Field(..., description="招聘需求 ID")
+    requisition_title: str | None = Field(None, description="需求标题")
+    stage: str = Field(..., description="投递阶段")
+    stage_history: list[StageHistoryEntry] = Field(
+        default_factory=list, description="阶段流转历史"
+    )
+    match_score: float | None = Field(None, description="人岗匹配分")
+    apply_time: datetime = Field(..., description="投递时间")
+    employee_id: str | None = Field(None, description="转化后的员工 ID")
 
 
 class ApplicationPaginatedListResponse(BaseModel):
     """投递申请分页列表"""
 
-    total: int
-    items: list[ApplicationResponse]
+    total: int = Field(..., description="总数")
+    items: list[ApplicationResponse] = Field(..., description="列表数据")
 
 
 # --------------------------------------------------------------------- 面试
@@ -225,22 +229,22 @@ class InterviewUpdate(BaseModel):
 class InterviewResponse(BaseModel):
     """面试安排"""
 
-    id: str
-    application_id: str
-    round: int
-    interviewer_id: str
-    scheduled_at: datetime
-    interview_form: str
-    result: str
-    feedback: str | None = None
-    ai_summary: str | None = None
+    id: str = Field(..., description="面试安排 ID")
+    application_id: str = Field(..., description="投递申请 ID")
+    round: int = Field(..., description="面试轮次")
+    interviewer_id: str = Field(..., description="面试官 ID")
+    scheduled_at: datetime = Field(..., description="面试时间")
+    interview_form: str = Field(..., description="面试形式（onsite/video/phone）")
+    result: str = Field(..., description="面试结论（pass/fail）")
+    feedback: str | None = Field(None, description="面试反馈")
+    ai_summary: str | None = Field(None, description="AI 面试纪要")
 
 
 class InterviewPaginatedListResponse(BaseModel):
     """面试安排分页列表"""
 
-    total: int
-    items: list[InterviewResponse]
+    total: int = Field(..., description="总数")
+    items: list[InterviewResponse] = Field(..., description="列表数据")
 
 
 # --------------------------------------------------------------------- Offer
@@ -257,12 +261,12 @@ class OfferCreate(BaseModel):
 class OfferResponse(BaseModel):
     """Offer 记录"""
 
-    id: str
-    application_id: str
-    salary_snapshot: dict
-    status: str
-    valid_until: datetime | None = None
-    sent_at: datetime | None = None
+    id: str = Field(..., description="Offer 记录 ID")
+    application_id: str = Field(..., description="投递申请 ID")
+    salary_snapshot: dict = Field(..., description="定薪快照（item_code → 金额，元）")
+    status: str = Field(..., description="Offer 状态")
+    valid_until: datetime | None = Field(None, description="有效期截止时间")
+    sent_at: datetime | None = Field(None, description="发送时间")
 
 
 class OfferOnboardCreate(BaseModel):
@@ -335,45 +339,47 @@ class RequisitionBundleUpdate(BaseModel):
 class BundleOfferResponse(BaseModel):
     """聚合行内 Offer 响应"""
 
-    offer_id: str
-    monthly_salary: float
-    sign_on_bonus: float | None = None
-    year_end_bonus: float | None = None
-    valid_until: datetime | None = None
-    status: str
+    offer_id: str = Field(..., description="行内 Offer ID")
+    monthly_salary: float = Field(..., description="月薪（元）")
+    sign_on_bonus: float | None = Field(None, description="签约奖金（元）")
+    year_end_bonus: float | None = Field(None, description="年终奖（元）")
+    valid_until: datetime | None = Field(None, description="有效期截止时间")
+    status: str = Field(..., description="Offer 状态")
 
 
 class BundleApplicationResponse(BaseModel):
     """聚合明细行响应"""
 
-    application_id: str
-    candidate_id: str
-    candidate_name: str
-    candidate_phone: str | None = None
-    candidate_email: str | None = None
-    candidate_source_channel: str | None = None
-    stage: str
-    match_score: float | None = None
-    apply_time: datetime
-    offer: BundleOfferResponse | None = None
+    application_id: str = Field(..., description="投递申请 ID")
+    candidate_id: str = Field(..., description="候选人 ID")
+    candidate_name: str = Field(..., description="候选人姓名")
+    candidate_phone: str | None = Field(None, description="候选人手机号")
+    candidate_email: str | None = Field(None, description="候选人邮箱")
+    candidate_source_channel: str | None = Field(None, description="候选人来源渠道")
+    stage: str = Field(..., description="投递阶段")
+    match_score: float | None = Field(None, description="人岗匹配分")
+    apply_time: datetime = Field(..., description="投递时间")
+    offer: BundleOfferResponse | None = Field(None, description="行内 Offer")
 
 
 class RequisitionBundleDetailResponse(BaseModel):
     """聚合单详情"""
 
-    id: str
-    req_no: str
-    title: str
-    org_id: str
-    position_id: str | None = None
-    headcount: int
-    job_level: str | None = None
-    salary_min: float | None = None
-    salary_max: float | None = None
-    priority: str
-    status: str
-    jd: str | None = None
-    applications: list[BundleApplicationResponse] = []
+    id: str = Field(..., description="需求 ID")
+    req_no: str = Field(..., description="需求编号")
+    title: str = Field(..., description="需求标题")
+    org_id: str = Field(..., description="用人部门 ID")
+    position_id: str | None = Field(None, description="岗位 ID")
+    headcount: int = Field(..., description="招聘人数")
+    job_level: str | None = Field(None, description="职级")
+    salary_min: float | None = Field(None, description="薪资下限（元/月）")
+    salary_max: float | None = Field(None, description="薪资上限（元/月）")
+    priority: str = Field(..., description="优先级（low/medium/high/urgent）")
+    status: str = Field(..., description="需求状态")
+    jd: str | None = Field(None, description="职位描述")
+    applications: list[BundleApplicationResponse] = Field(
+        default_factory=list, description="投递明细行列表"
+    )
 
 
 class RequisitionBundleListItem(BaseModel):

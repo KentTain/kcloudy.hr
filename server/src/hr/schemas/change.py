@@ -49,11 +49,11 @@ class ChangeTransferRequest(BaseModel):
 class ChangeResponse(BaseModel):
     """异动流水"""
 
-    id: str
-    employee_id: str
-    owner_id: str | None = None
-    change_type: str
-    before_data: dict[str, Any] | None = None
-    after_data: dict[str, Any] | None = None
-    effective_date: date
-    operator_id: str | None = None
+    id: str = Field(..., description="异动流水 ID")
+    employee_id: str = Field(..., description="员工 ID")
+    owner_id: str | None = Field(None, description="归属人 ID")
+    change_type: str = Field(..., description="异动类型")
+    before_data: dict[str, Any] | None = Field(None, description="变更前数据")
+    after_data: dict[str, Any] | None = Field(None, description="变更后数据")
+    effective_date: date = Field(..., description="生效日期")
+    operator_id: str | None = Field(None, description="操作人 ID")

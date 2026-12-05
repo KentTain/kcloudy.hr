@@ -38,11 +38,11 @@ class PositionUpdate(BaseModel):
 class PositionResponse(BaseModel):
     """岗位列表项（在岗人数实时统计非落库字段）"""
 
-    id: str
-    code: str
-    name: str
-    org_id: str | None = None
-    job_level: str | None = None
-    headcount: int | None = None
-    active_employee_count: int = 0
-    status: str
+    id: str = Field(..., description="岗位 ID")
+    code: str = Field(..., description="岗位编码")
+    name: str = Field(..., description="岗位名称")
+    org_id: str | None = Field(None, description="所属部门 ID")
+    job_level: str | None = Field(None, description="职级")
+    headcount: int | None = Field(None, description="编制人数")
+    active_employee_count: int = Field(0, description="在岗人数")
+    status: str = Field(..., description="岗位状态")

@@ -38,10 +38,10 @@ class OrgDistributionItem(BaseModel):
 class OverviewResponse(BaseModel):
     """人事仪表盘（当期指标实时 + 趋势快照/实时）"""
 
-    cards: EmployeeStatsResponse
-    headcount_trend: list[TrendPoint]
-    org_distribution: list[OrgDistributionItem]
-    metric_ref: MetricRef | None = None
+    cards: EmployeeStatsResponse = Field(..., description="员工统计卡")
+    headcount_trend: list[TrendPoint] = Field(..., description="在编趋势序列")
+    org_distribution: list[OrgDistributionItem] = Field(..., description="组织分布列表")
+    metric_ref: MetricRef | None = Field(None, description="指标口径引用")
 
 
 class TurnoverPoint(BaseModel):
@@ -56,8 +56,8 @@ class TurnoverPoint(BaseModel):
 class TurnoverResponse(BaseModel):
     """离职率序列"""
 
-    points: list[TurnoverPoint]
-    metric_ref: MetricRef | None = None
+    points: list[TurnoverPoint] = Field(..., description="序列点列表")
+    metric_ref: MetricRef | None = Field(None, description="指标口径引用")
 
 
 class FunnelStageCount(BaseModel):
@@ -77,8 +77,8 @@ class ChannelStageCount(BaseModel):
 class RecruitingReportResponse(BaseModel):
     """招聘报表（漏斗 + 分渠道阶段计数）"""
 
-    funnel: list[FunnelStageCount]
-    channels: list[ChannelStageCount]
+    funnel: list[FunnelStageCount] = Field(..., description="漏斗阶段计数列表")
+    channels: list[ChannelStageCount] = Field(..., description="分渠道阶段计数列表")
 
 
 class CompDistItem(BaseModel):
@@ -94,8 +94,8 @@ class CompDistItem(BaseModel):
 class CompDistResponse(BaseModel):
     """薪酬分布（当期生效定薪按员工总额聚合；权限 hr:salary_package:read）"""
 
-    by_level: list[CompDistItem]
-    by_org: list[CompDistItem]
+    by_level: list[CompDistItem] = Field(..., description="按职级分布")
+    by_org: list[CompDistItem] = Field(..., description="按部门分布")
 
 
 class CyclePerformanceItem(BaseModel):
@@ -112,8 +112,8 @@ class CyclePerformanceItem(BaseModel):
 class PerformanceReportResponse(BaseModel):
     """绩效报表（closed 周期评级分布 + 周期均分趋势，按周期截止日升序）"""
 
-    cycles: list[CyclePerformanceItem]
-    metric_ref: MetricRef | None = None
+    cycles: list[CyclePerformanceItem] = Field(..., description="周期绩效汇总列表")
+    metric_ref: MetricRef | None = Field(None, description="指标口径引用")
 
 
 class AttritionRiskItem(BaseModel):
@@ -131,8 +131,8 @@ class AttritionRiskItem(BaseModel):
 class AttritionRiskResponse(BaseModel):
     """离职风险名单（按风险分倒序，仅含得分 > 0 的在编员工）"""
 
-    total: int  # 参评在编人数
-    items: list[AttritionRiskItem]
+    total: int = Field(..., description="参评在编人数")
+    items: list[AttritionRiskItem] = Field(..., description="风险名单列表")
 
 
 class ReportAskRequest(BaseModel):
@@ -144,9 +144,9 @@ class ReportAskRequest(BaseModel):
 class ReportAskResponse(BaseModel):
     """NL 问数响应（仅聚合口径，不返回明细行）"""
 
-    metric: str
-    domain: str
-    metric_ref: str
-    source: str
-    data: dict | None = None
-    answer: str
+    metric: str = Field(..., description="指标键")
+    domain: str = Field(..., description="指标域")
+    metric_ref: str = Field(..., description="指标口径引用")
+    source: str = Field(..., description="数据来源")
+    data: dict | None = Field(None, description="聚合数据")
+    answer: str = Field(..., description="回答文本")
