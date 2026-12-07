@@ -200,6 +200,8 @@ class LeaveRequestService:
                     f"{request.end_time.strftime('%Y-%m-%d %H:%M')}"
                 ),
                 "leave_duration": f"{float(request.duration):g} {unit_label}",
+                "leave_days": float(request.duration),
+                "leave_request_id": str(request.id),
                 "reason": request.reason,
             },
             started_by=employee.user_id,

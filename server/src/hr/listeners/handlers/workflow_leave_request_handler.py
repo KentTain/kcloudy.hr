@@ -3,6 +3,7 @@
 消费 workflow_instance_completed/rejected/terminated_events（Redis Stream），
 按 biz_type 过滤后以 workflow_instance_id 定位请假单回写终态（仅 pending
 可迁移，重复事件幂等）；completed 路径扣假（冻结转已用 + 逐日考勤回写），
+流程已由 apiCall 节点扣假的（单据已 approved）仅补审批归因，
 rejected/terminated 释放冻结（意见为空时按事件类型兜底文案）。
 回写失败不 ack 待重试（重放时幂等守卫跳过已迁移单）。
 """
@@ -60,6 +61,22 @@ class LeaveRequestWorkflowHandler(BaseEventHandler):
             if request is None:
                 _logger.warning(f"workflow 事件未命中请假单: instance_id={instance_id}")
                 return
+            operator_id = data.get("operator_id") or ""
+            comment = (data.get("comment") or "").strip()
+            if request.status == "approved" and self.target_status == "approved":
+                # 流程含扣假 apiCall 节点时扣假已先行完成（冻结转已用+考勤
+                # 回写），此处仅补审批归因（接口节点无法定位实际审批人）；
+                # 旧版流程由下方 approve 正常扣假，幂等守卫防双扣
+                if operator_id:
+                    request.approver_id = operator_id
+                if comment:
+                    request.approve_comment = comment
+                await session.commit()
+                _logger.info(
+                    f"请假单已由流程接口节点扣假，补写审批归因: request_id={request.id}, "
+                    f"instance_id={instance_id}"
+                )
+                return
             if request.status != "pending":
                 _logger.info(
                     f"请假单非待审批，跳过事件回写: request_id={request.id} "
@@ -67,8 +84,6 @@ class LeaveRequestWorkflowHandler(BaseEventHandler):
                 )
                 return
 
-            operator_id = data.get("operator_id") or ""
-            comment = (data.get("comment") or "").strip()
             if self.target_status == "approved":
                 await leave_request_service.approve(
                     session, str(request.id), approver_id=operator_id, comment=comment or None

@@ -25,8 +25,20 @@ LEAVER_ID = "itest-wb-leaver"
 LEADER_ID = "itest-wb-leader"
 APPROVER_ID = "itest-wb-approver"
 
-_REQUEST_IDS = ["wb-evt-approved", "wb-evt-rejected", "wb-evt-terminated", "wb-evt-mismatch"]
-_INSTANCE_IDS = ["wb-inst-approved", "wb-inst-rejected", "wb-inst-terminated", "wb-inst-mismatch"]
+_REQUEST_IDS = [
+    "wb-evt-approved",
+    "wb-evt-rejected",
+    "wb-evt-terminated",
+    "wb-evt-mismatch",
+    "wb-evt-attrib",
+]
+_INSTANCE_IDS = [
+    "wb-inst-approved",
+    "wb-inst-rejected",
+    "wb-inst-terminated",
+    "wb-inst-mismatch",
+    "wb-inst-attrib",
+]
 
 
 @pytest_asyncio.fixture()
@@ -79,7 +91,7 @@ async def _seed_committed_rows(session: AsyncSession) -> str:
     session.add(
         LeaveBalance(
             tenant_id=TENANT, employee_id=str(employee.id), leave_type_id=str(leave_type.id),
-            year=start.year, total_quota=5, used=0, frozen=8,  # 四单各冻结 2
+            year=start.year, total_quota=5, used=2, frozen=8,  # 四张待审批单各冻结 2；attrib 单已扣 2（apiCall 先行）
         )
     )
     for req_id, inst_id in zip(_REQUEST_IDS, _INSTANCE_IDS):
@@ -92,6 +104,14 @@ async def _seed_committed_rows(session: AsyncSession) -> str:
                 owner_id=LEAVER_ID, workflow_instance_id=inst_id,
             )
         )
+    # attrib 探针单：流程含扣假 apiCall 节点时扣假已先行（单据已 approved，
+    # 归因留空待事件补写）；余额 used 已含其 2 天
+    attrib = (
+        await session.execute(select(LeaveRequest).where(LeaveRequest.id == _REQUEST_IDS[4]))
+    ).scalar_one()
+    attrib.status = "approved"
+    attrib.approver_id = ""
+    attrib.approve_comment = "审批通过（流程接口节点自动扣假）"
     # 注：_REQUEST_IDS[3]/_INSTANCE_IDS[3] 为 biz_type 不匹配探针单
     # （事件 biz_type=iam_permission_request，应被忽略保持 pending）
     await session.commit()
@@ -171,6 +191,17 @@ async def test_event_writeback_and_idempotency(postgres_engine, session: AsyncSe
             }
         )
 
+        # apiCall 已扣假（单据已 approved）→ completed 事件仅补审批归因，不重复扣假
+        await LeaveRequestWorkflowHandler(target_status="approved").handle(
+            _message(
+                tenant_id=TENANT,
+                instance_id=_INSTANCE_IDS[4],
+                biz_id=_REQUEST_IDS[4],
+                operator_id=APPROVER_ID,
+                comment="HR 确认",
+            )
+        )
+
         approved = await _reload(session, _REQUEST_IDS[0])
         assert approved.status == "approved"
         assert approved.approver_id == APPROVER_ID
@@ -179,8 +210,9 @@ async def test_event_writeback_and_idempotency(postgres_engine, session: AsyncSe
         balance = (
             await session.execute(select(LeaveBalance).where(LeaveBalance.employee_id == employee_id))
         ).scalar_one()
-        # 四单各冻结 2（共 8）：approved 冻结转已用 2；rejected/terminated 各释放 2；mismatch 未动
-        assert float(balance.used) == 2.0
+        # attrib 单已扣 2（apiCall 先行，事件不重复扣）+ approved 冻结转已用 2；
+        # rejected/terminated 各释放 2；mismatch/attrib 冻结未动
+        assert float(balance.used) == 4.0
         assert float(balance.frozen) == 2.0
 
         records = (
@@ -190,6 +222,12 @@ async def test_event_writeback_and_idempotency(postgres_engine, session: AsyncSe
         ).scalars().all()
         assert [r.work_date for r in records] == [start, start + timedelta(days=1)]
         assert all(r.status == "leave" and r.source == "leave" for r in records)
+
+        # attrib 探针单：归因被补写（审批人 + HR 意见覆盖接口节点默认文案），余额不变
+        attrib = await _reload(session, _REQUEST_IDS[4])
+        assert attrib.status == "approved"
+        assert attrib.approver_id == APPROVER_ID
+        assert attrib.approve_comment == "HR 确认"
 
         rejected = await _reload(session, _REQUEST_IDS[1])
         assert rejected.status == "rejected"

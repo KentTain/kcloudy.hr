@@ -159,6 +159,9 @@ class HrModule:
         from hr.controllers.inner.employee_controller import (
             router as inner_employee_router,
         )
+        from hr.controllers.inner.leave_controller import (
+            router as inner_leave_router,
+        )
         from hr.controllers.inner.webhook_controller import (
             router as inner_webhook_router,
         )
@@ -196,6 +199,7 @@ class HrModule:
             (console_my_leave_router, "/hr/console/v1", ["Console - MyLeave"]),
             # Inner 层路由
             (inner_employee_router, "/hr", ["Inner - Employee"]),
+            (inner_leave_router, "/hr", ["Inner - Leave"]),
             (inner_agent_tools_router, "/hr", ["Inner - AgentTools"]),
             (inner_webhook_router, "/hr", ["Inner - ChannelWebhook"]),
             # task/listener 瘦身：定时任务触发面（平台 task 薄壳 POST，后台执行）
