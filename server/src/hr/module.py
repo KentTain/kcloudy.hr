@@ -210,7 +210,14 @@ class HrModule:
         return []
 
     def get_lifespan_hooks(self) -> list[Callable]:
-        return []
+        async def _register_reference_checkers() -> None:
+            # 引用反查守卫：hr 域 iam.user 引用检查器注册（幂等）
+            from framework.reference import register_checker
+            from hr.services.employee_reference_checker import HrUserReferenceChecker
+
+            register_checker(HrUserReferenceChecker())
+
+        return [_register_reference_checkers]
 
     def get_seeds(self) -> dict[str, Callable]:
         from hr.migrations.seeds.hr_seed import run as hr_seed_run
