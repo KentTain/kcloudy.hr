@@ -295,7 +295,7 @@ class HrModule:
                     icon="ArrowLeftRight",
                     parent_code="hr.employee-center",
                     sort_order=3,
-                    permission_codes=["hr:employee_change:read"],
+                    permission_codes=["hr:employee_change:read","hr:employee_change:transfer"],
                 ),
                 # ── 考勤假期 ──
                 MenuDef(
@@ -325,7 +325,7 @@ class HrModule:
                     icon="Palmtree",
                     parent_code="hr.attendance-leave",
                     sort_order=2,
-                    permission_codes=["hr:leave:read"],
+                    permission_codes=["hr:leave:read","hr:leave:transfer"],
                 ),
                 # ── 招聘管理 ──
                 MenuDef(
@@ -375,7 +375,7 @@ class HrModule:
                     icon="Radio",
                     parent_code="hr.recruiting",
                     sort_order=4,
-                    permission_codes=["hr:channel:read"],
+                    permission_codes=["hr:channel:read","hr:channel:sync"],
                 ),
                 MenuDef(
                     clients="vue",
@@ -485,7 +485,7 @@ class HrModule:
                     icon="Stamp",
                     parent_code="hr.approval-center",
                     sort_order=1,
-                    permission_codes=["hr:approval:read"],
+                    permission_codes=["hr:approval:read","hr:approval:transfer"],
                 ),
                 # ── 报表与自助 ──
                 MenuDef(
