@@ -54,6 +54,18 @@ _LLM_PARSE_PROMPT = """你是考勤数据解析助手。从下面的表格内容
 
 """
 
+# 提示词中心注册（framework 级注册表）
+from framework.prompts import register_prompt as _register_prompt  # noqa: E402
+
+_KEY_ATTENDANCE_PARSE = "hr.attendance_parse"
+
+_register_prompt(
+    _KEY_ATTENDANCE_PARSE,
+    _LLM_PARSE_PROMPT,
+    module="hr",
+    description="考勤导入解析用户提示词（表头映射+数据行 JSON，槽后接表格文本）",
+)
+
 
 def _parse_date_value(value) -> date | None:
     if value is None or value == "":
@@ -527,11 +539,19 @@ class AttendanceImportService:
             )
             for row in raw_rows
         )
+        from hr.integration.llm_client import resolve_prompt as _resolve_prompt
+
         content = await llm_chat(
             get_tenant_id(),
             [
                 {"role": "system", "content": "你输出严格的 JSON，不含任何多余文本。"},
-                {"role": "user", "content": _LLM_PARSE_PROMPT + table_text},
+                {
+                    "role": "user",
+                    "content": await _resolve_prompt(
+                        _KEY_ATTENDANCE_PARSE, _LLM_PARSE_PROMPT, get_tenant_id()
+                    )
+                    + table_text,
+                },
             ],
         )
         # 剥 markdown 围栏与前后杂文（模型指令遵循不稳：严格 JSON 提示仍可能输出

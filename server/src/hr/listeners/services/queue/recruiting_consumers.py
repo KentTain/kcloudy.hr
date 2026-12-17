@@ -121,6 +121,18 @@ _RESUME_PARSE_PROMPT = (
     "无法识别的字段填空值，不要编造。\n\n简历原文：\n"
 )
 
+# 提示词中心注册（framework 级注册表）
+from framework.prompts import register_prompt as _register_prompt  # noqa: E402
+
+_KEY_RESUME_PARSE = "hr.resume_parse"
+
+_register_prompt(
+    _KEY_RESUME_PARSE,
+    _RESUME_PARSE_PROMPT,
+    module="hr",
+    description="AI 简历解析用户提示词（结构化 JSON 抽取，槽后接简历原文）",
+)
+
 
 class ResumeParseConsumer(TaskConsumer):
     """AI 简历解析消费者：LLM 结构化抽取回写 profile（失败可重试）。"""
@@ -144,11 +156,19 @@ class ResumeParseConsumer(TaskConsumer):
         if not raw:
             return
         await ctx.report_progress(30, "LLM 解析中")
+        from hr.integration.llm_client import resolve_prompt as _resolve_prompt
+
         content = await llm_chat(
             tenant_id,
             [
                 {"role": "system", "content": "你输出严格的 JSON，不含任何多余文本。"},
-                {"role": "user", "content": _RESUME_PARSE_PROMPT + raw},
+                {
+                    "role": "user",
+                    "content": await _resolve_prompt(
+                        _KEY_RESUME_PARSE, _RESUME_PARSE_PROMPT, tenant_id
+                    )
+                    + raw,
+                },
             ],
         )
         profile = self._extract_json(content)

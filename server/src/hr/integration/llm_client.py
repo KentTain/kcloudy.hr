@@ -65,3 +65,31 @@ async def llm_chat(
     if not content:
         raise RuntimeError("ai inner llm 返回空 content")
     return str(content)
+
+
+async def resolve_prompt(
+    key: str, fallback: str, tenant_id: str, variables: dict[str, Any] | None = None
+) -> str:
+    """经 ai inner 提示词解析端点取提示词（提示词统一管理批 2）。
+
+    端点不可达或未注册（独立部署形态 ai 宿主未装载 hr 模块）时回落
+    本地内置默认并按契约槽本地渲染，行为与硬编码时代一致。"""
+    try:
+        async with httpx.AsyncClient(
+            base_url=_default_ai_inner_base(), timeout=15.0
+        ) as client:
+            response = await client.post(
+                "/ai/inner/v1/prompts/resolve",
+                headers={"X-Tenant-Id": tenant_id},
+                json={"key": key, "locale": "zh", "variables": variables or {}},
+            )
+        if response.status_code != 200:
+            return fallback
+        data: dict[str, Any] = response.json()
+        if data.get("code") == 200 and (data.get("data") or {}).get("content"):
+            return str(data["data"]["content"])
+    except Exception:
+        pass
+    for name, value in (variables or {}).items():
+        fallback = fallback.replace("{" + name + "}", str(value))
+    return fallback

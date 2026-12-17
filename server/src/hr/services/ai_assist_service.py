@@ -13,7 +13,34 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from framework.common.exceptions import BadRequestError, NotFoundError
 
-from hr.integration.llm_client import llm_chat
+from hr.integration.llm_client import llm_chat, resolve_prompt
+
+# 提示词中心注册（framework 级注册表）
+from framework.prompts import register_prompt  # noqa: E402
+
+_KEY_JD_WRITING = "hr.jd_writing"
+_KEY_INTERVIEW_QUESTIONS = "hr.interview_questions"
+
+register_prompt(
+    _KEY_JD_WRITING,
+    (
+        "你是资深招聘 JD 撰写助手。根据给定信息输出完整中文 JD，"
+        "包含「岗位职责」与「任职要求」两节，条目化表述，"
+        "600 字以内。只输出 JD 正文，不要额外解释。"
+    ),
+    module="hr",
+    description="岗位 JD 撰写系统指令（两节条目化，600 字内）",
+)
+register_prompt(
+    _KEY_INTERVIEW_QUESTIONS,
+    (
+        "你是面试官助手。基于候选人简历与岗位 JD，输出 3-5 个"
+        "针对性追问问题（重点考察简历疑点与岗位关键能力），"
+        '仅输出 JSON 数组，每项为字符串，如 ["问题1", "问题2"]。'
+    ),
+    module="hr",
+    description="面试追问建议系统指令（JSON 数组输出）",
+)
 from hr.models import Candidate, CandidateApplication, Interview, JobRequisition
 from hr.services.interview_service import interview_service
 from sqlalchemy import select
@@ -47,10 +74,14 @@ class AiAssistService:
             [
                 {
                     "role": "system",
-                    "content": (
-                        "你是资深招聘 JD 撰写助手。根据给定信息输出完整中文 JD，"
-                        "包含「岗位职责」与「任职要求」两节，条目化表述，"
-                        "600 字以内。只输出 JD 正文，不要额外解释。"
+                    "content": await resolve_prompt(
+                        _KEY_JD_WRITING,
+                        (
+                            "你是资深招聘 JD 撰写助手。根据给定信息输出完整中文 JD，"
+                            "包含「岗位职责」与「任职要求」两节，条目化表述，"
+                            "600 字以内。只输出 JD 正文，不要额外解释。"
+                        ),
+                        self._tenant_id(),
                     ),
                 },
                 {"role": "user", "content": prompt},
@@ -92,10 +123,14 @@ class AiAssistService:
             [
                 {
                     "role": "system",
-                    "content": (
-                        "你是面试官助手。基于候选人简历与岗位 JD，输出 3-5 个"
-                        "针对性追问问题（重点考察简历疑点与岗位关键能力），"
-                        '仅输出 JSON 数组，每项为字符串，如 ["问题1", "问题2"]。'
+                    "content": await resolve_prompt(
+                        _KEY_INTERVIEW_QUESTIONS,
+                        (
+                            "你是面试官助手。基于候选人简历与岗位 JD，输出 3-5 个"
+                            "针对性追问问题（重点考察简历疑点与岗位关键能力），"
+                            '仅输出 JSON 数组，每项为字符串，如 ["问题1", "问题2"]。'
+                        ),
+                        self._tenant_id(),
                     ),
                 },
                 {"role": "user", "content": prompt},

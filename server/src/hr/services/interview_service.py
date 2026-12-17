@@ -15,6 +15,21 @@ from hr.models import Candidate, CandidateApplication, Interview, JobRequisition
 from hr.schemas.recruiting import InterviewCreate, InterviewResponse, InterviewUpdate
 from hr.services.candidate_service import candidate_service
 
+# 提示词中心注册（framework 级注册表）
+from framework.prompts import register_prompt  # noqa: E402
+
+_INTERVIEW_SUMMARY_PROMPT = (
+    "你是 HR 面试纪要助手，输出 200 字以内的中文纪要：候选人亮点、风险点与录用建议。"
+)
+_KEY_INTERVIEW_SUMMARY = "hr.interview_summary"
+
+register_prompt(
+    _KEY_INTERVIEW_SUMMARY,
+    _INTERVIEW_SUMMARY_PROMPT,
+    module="hr",
+    description="面试纪要系统指令（200 字内中文纪要）",
+)
+
 _logger = logger.bind(name=__name__)
 
 AI_SUMMARY_TASK_TYPE = "hr_interview_summary"
@@ -253,12 +268,18 @@ class InterviewService:
             f"面试反馈：{interview.feedback or '（未填写）'}\n"
             f"简历摘要：{resume or '（无）'}"
         )
+        from hr.integration.llm_client import resolve_prompt
+
         content = await llm_chat(
             self._tenant_id(),
             [
                 {
                     "role": "system",
-                    "content": "你是 HR 面试纪要助手，输出 200 字以内的中文纪要：候选人亮点、风险点与录用建议。",
+                    "content": await resolve_prompt(
+                        _KEY_INTERVIEW_SUMMARY,
+                        _INTERVIEW_SUMMARY_PROMPT,
+                        self._tenant_id(),
+                    ),
                 },
                 {"role": "user", "content": context},
             ],

@@ -17,9 +17,40 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from framework.common.exceptions import BadRequestError
 
-from hr.integration.llm_client import llm_chat
+from hr.integration.llm_client import llm_chat, resolve_prompt
 
 _logger = logger.bind(name=__name__)
+
+# 提示词中心注册（framework 级注册表）
+from framework.prompts import register_prompt  # noqa: E402
+
+_METRIC_MAP_PROMPT = (
+    "你是 HR 报表指标映射器。将用户问题映射到唯一指标，"
+    '仅输出 JSON {"domain": "...", "metric": "..."}。'
+    "只能从候选清单中选择，无法匹配时输出 {}。\n"
+    "候选清单：\n{candidates}"
+)
+_KEY_METRIC_MAP = "hr.nl_metric_map"
+_ANSWER_PROMPT = (
+    "你是 HR 报表问数助手。根据给定指标数据用 150 字以内中文"
+    "回答用户问题。只允许引用数据中的数字，不得编造或推算"
+    "数据中没有的数值。末尾附一句口径说明。"
+)
+_KEY_ANSWER = "hr.nl_answer"
+
+register_prompt(
+    _KEY_METRIC_MAP,
+    _METRIC_MAP_PROMPT,
+    module="hr",
+    description="NL 问数指标映射系统指令（唯一指标 JSON，槽：{candidates} 候选清单）",
+    variables=({"name": "candidates", "description": "候选指标清单文本"},),
+)
+register_prompt(
+    _KEY_ANSWER,
+    _ANSWER_PROMPT,
+    module="hr",
+    description="NL 问数回答系统指令（150 字内中文，只引用数据数字）",
+)
 
 
 @dataclass
@@ -237,11 +268,11 @@ class NlQueryService:
                 [
                     {
                         "role": "system",
-                        "content": (
-                            "你是 HR 报表指标映射器。将用户问题映射到唯一指标，"
-                            '仅输出 JSON {"domain": "...", "metric": "..."}。'
-                            "只能从候选清单中选择，无法匹配时输出 {}。\n"
-                            f"候选清单：\n{candidates}"
+                        "content": await resolve_prompt(
+                            _KEY_METRIC_MAP,
+                            _METRIC_MAP_PROMPT,
+                            tenant_id,
+                            variables={"candidates": candidates},
                         ),
                     },
                     {"role": "user", "content": question},
@@ -335,10 +366,8 @@ class NlQueryService:
                 [
                     {
                         "role": "system",
-                        "content": (
-                            "你是 HR 报表问数助手。根据给定指标数据用 150 字以内中文"
-                            "回答用户问题。只允许引用数据中的数字，不得编造或推算"
-                            "数据中没有的数值。末尾附一句口径说明。"
+                        "content": await resolve_prompt(
+                            _KEY_ANSWER, _ANSWER_PROMPT, tenant_id
                         ),
                     },
                     {
