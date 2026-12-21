@@ -55,12 +55,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: 拉主仓（Gitee @feature/hr-system，production-hr-web 目标所在分支）
+      - name: 拉主仓（Gitee @main，production-hr-web 目标与 hr 依赖 framework 面所在分支）
         env:
           GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
         run: |
-          # 须显式锁定集成分支：Gitee 默认分支 develop 尚无 production-hr-web 目标
-          git clone --depth 1 --branch feature/hr-system "https://oauth2:${GITEE_TOKEN}@gitee.com/kenttian/kcloudy.ai-platform.git" "${MAIN_REPO_DIR}"
+          # 锁定 main：feature/hr-system 已删除（2026-12-21 核实），且其快照缺
+          # framework.prompts（hr 提示词中心接入依赖，5686bac0d）曾致镜像 crash loop；
+          # main/develop 同 SHA，production-hr-web 目标两分支均在，构建基座跟随主干
+          git clone --depth 1 --branch main "https://oauth2:${GITEE_TOKEN}@gitee.com/kenttian/kcloudy.ai-platform.git" "${MAIN_REPO_DIR}"
           # 清除 remote URL 中的 token（workspace 即弃，防御性清理仍保留）
           git -C "${MAIN_REPO_DIR}" remote set-url origin https://gitee.com/kenttian/kcloudy.ai-platform.git
 
