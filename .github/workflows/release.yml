@@ -52,6 +52,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.ver.outputs.tag }}
+      release_tag: ${{ steps.ver.outputs.release_tag }}
     steps:
       - uses: actions/checkout@v4
 
