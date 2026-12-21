@@ -66,6 +66,9 @@ jobs:
           git clone --depth 1 --branch main "https://oauth2:${GITEE_TOKEN}@gitee.com/kenttian/kcloudy.ai-platform.git" "${MAIN_REPO_DIR}"
           # 清除 remote URL 中的 token（workspace 即弃，防御性清理仍保留）
           git -C "${MAIN_REPO_DIR}" remote set-url origin https://gitee.com/kenttian/kcloudy.ai-platform.git
+          # 物化 ontology 子模块挂载点：main 的 hr-frontend-builder 已含 ontology
+          # 前端物化段（COPY 源需 mount 实体；insteadOf 已配，ssh 形态转 https）
+          git -C "${MAIN_REPO_DIR}" submodule update --init --depth 1 server/python/src/modules/ontology
 
       - name: 子仓内容装配至主仓挂载点（等价 bootstrap.sh rsync 语义，被测代码由子仓 HEAD 锁定）
         run: |
