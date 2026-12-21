@@ -8,6 +8,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from framework.clients.inner_http_client import InnerHttpClient
 
+# 请假流程契约键（hr 独立部署闭包不含 workflow 模块及其依赖组，禁止函数级
+# import workflow 侧模板文件取值——两处须保持同值，改键双侧同步）
+LEAVE_REQUEST_DEFINITION_KEY = "hr_leave_request"
+LEAVE_REQUEST_BIZ_TYPE = LEAVE_REQUEST_DEFINITION_KEY
+
 
 class WorkflowClient:
     """workflow 模块客户端"""
