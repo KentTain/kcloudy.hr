@@ -4,7 +4,7 @@
  * 随筛选联动）+ 考勤记录列表（只读，Excel/AI 导入两条通道产生数据）。
  * 总览不设独立页面，直接置于列表上方。
  */
-import type { ColumnDef } from "@tanstack/vue-table";
+import type { ColumnDef } from "@/components";
 import { computed, h, onMounted, ref, watch } from "vue";
 
 import {

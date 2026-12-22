@@ -3,7 +3,7 @@
  * 员工管理页：四统计卡 + 左组织树 + 筛选/操作区 + DataTable + 详情抽屉与弹窗族。
  * 姓名列点击开抽屉；行操作（编辑/开通账号/办理离职/删除）；mutations 后刷新列表与统计。
  */
-import type { ColumnDef } from "@tanstack/vue-table";
+import type { ColumnDef } from "@/components";
 import { computed, h, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 import {

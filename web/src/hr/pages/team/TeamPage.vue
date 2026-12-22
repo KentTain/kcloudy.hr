@@ -3,7 +3,7 @@
  * 团队工作台（console）：团队招聘（本人组织子树）/ 我的面试（面试官归属）/
  * 待我评分（评估人归属 + scoring 态周期 + 未评分）。数据按归属裁剪，越权后端 403。
  */
-import type { ColumnDef } from "@tanstack/vue-table";
+import type { ColumnDef } from "@/components";
 import { computed, h, ref } from "vue";
 
 import {

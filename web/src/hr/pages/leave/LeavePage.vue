@@ -4,7 +4,7 @@
  * 明细一律页内承载）。请假单支持筛选与审批（通过/驳回），假期余额支持
  * 按年度筛选与总额度调整；假期类型为字典维护（编码创建后不可改）。
  */
-import type { ColumnDef } from "@tanstack/vue-table";
+import type { ColumnDef } from "@/components";
 import { computed, h, onMounted, ref } from "vue";
 
 import {

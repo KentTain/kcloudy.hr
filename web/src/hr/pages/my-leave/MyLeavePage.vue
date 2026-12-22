@@ -4,7 +4,7 @@
  * 余额卡区（按启用假期类型展示总额度/已用/冻结/可用）+ 我的请假单
  * （状态筛选 + 列表 + 待审批可撤销）+ 发起请假弹窗。
  */
-import type { ColumnDef } from "@tanstack/vue-table";
+import type { ColumnDef } from "@/components";
 import { computed, h, onMounted, ref } from "vue";
 
 import { Badge, Button, DataTable, Select, StatCard, type StatCardAccent, useDataTable } from "@/components";

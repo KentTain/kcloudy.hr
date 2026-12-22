@@ -3,7 +3,7 @@
  * 岗位管理页：左组织树筛选 + 筛选栏 + DataTable + 表单弹窗 + 在岗员工抽屉。
  * 删除保护：在岗员工 > 0 不可删（仅可停用），行内删除按钮同步隐藏。
  */
-import type { ColumnDef } from "@tanstack/vue-table";
+import type { ColumnDef } from "@/components";
 import { computed, h, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 

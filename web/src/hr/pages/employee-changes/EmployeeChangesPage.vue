@@ -3,7 +3,7 @@
  * 异动管理页：跨员工异动流水检索（类型/时间段/组织/关键词）+ 前后对比侧滑
  * + 发起异动（员工选择 → EmployeeChangeModal）。
  */
-import type { ColumnDef } from "@tanstack/vue-table";
+import type { ColumnDef } from "@/components";
 import { computed, h, onMounted, ref, watch } from "vue";
 import {
   Badge,

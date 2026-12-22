@@ -4,7 +4,7 @@
  * 校准中周期可校准（hr:perf:calibrate，意见必填留痕）；选中周期展示评级分布与强制分布
  * 规则线（校准参考）。发起评估批量圈选被评人（统一评估人）。
  */
-import type { ColumnDef } from "@tanstack/vue-table";
+import type { ColumnDef } from "@/components";
 import { computed, h, ref, watch } from "vue";
 
 import { Badge, Button, DataTable, Select, useDataTable } from "@/components";

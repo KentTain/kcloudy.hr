@@ -4,7 +4,7 @@
  * 行操作：详情（摘要+流水只读）/ 审批（待审批且具备权限）；请假单审批仍在假勤管理，
  * 本页为统一审批流（当前 biz_type=profile_change，预留 leave 等）。
  */
-import type { ColumnDef } from "@tanstack/vue-table";
+import type { ColumnDef } from "@/components";
 import { computed, h, ref } from "vue";
 
 import {

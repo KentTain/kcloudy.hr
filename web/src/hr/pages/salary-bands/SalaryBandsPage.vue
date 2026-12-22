@@ -3,7 +3,7 @@
  * 职级薪带页：带宽对照表（min/mid/max + 行内带宽条带可视化）+ 版本管理。
  * 版本语义：effective_to 空 = 当前生效；历史版本只读；未生效版本可编辑删除。
  */
-import type { ColumnDef } from "@tanstack/vue-table";
+import type { ColumnDef } from "@/components";
 import { computed, h, ref } from "vue";
 
 import { Badge, Button, DataTable, Input, Select, useDataTable } from "@/components";

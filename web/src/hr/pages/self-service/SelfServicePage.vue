@@ -4,7 +4,7 @@
  * 未关联员工档案时降级空态；团队成员经组织树映射部门名（懒加载，仅团队页签激活时请求）。
  * self_editable 属性变更走统一审批流（申请变更弹窗 + 我的申请列表弹窗）。
  */
-import type { ColumnDef } from "@tanstack/vue-table";
+import type { ColumnDef } from "@/components";
 import { computed, h, ref } from "vue";
 
 import {

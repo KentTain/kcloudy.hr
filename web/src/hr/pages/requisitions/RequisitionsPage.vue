@@ -3,7 +3,7 @@
  * 招聘需求页：需求列表检索（状态/优先级/部门/关键词）+ 三步创建弹窗
  * + 渠道发布弹窗 + 详情侧滑（信息卡/渠道发布/三段漏斗/候选人流转）。
  */
-import type { ColumnDef } from "@tanstack/vue-table";
+import type { ColumnDef } from "@/components";
 import { computed, h, onMounted, ref } from "vue";
 import {
   Badge,

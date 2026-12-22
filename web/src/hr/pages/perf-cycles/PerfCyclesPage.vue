@@ -5,7 +5,7 @@
  * 每次推进二次确认；收口后只读（评级系数供发薪消费）。
  * 评估发起/评分/校准见评估管理页（批 C）。
  */
-import type { ColumnDef } from "@tanstack/vue-table";
+import type { ColumnDef } from "@/components";
 import { computed, h, ref } from "vue";
 
 import { Badge, Button, DataTable, DateInput, Select, useDataTable } from "@/components";

@@ -3,7 +3,7 @@
  * 招聘聚合测试页（流程测试载体）：聚合单列表检索 + 新建/详情/编辑侧滑，
  * 展示父（需求字段）- 子（申请明细）- 孙（行内 Offer）三级结构。
  */
-import type { ColumnDef } from "@tanstack/vue-table";
+import type { ColumnDef } from "@/components";
 import { computed, h, onMounted, ref } from "vue";
 import { Plus, RefreshCw } from "@lucide/vue";
 import {

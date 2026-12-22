@@ -3,7 +3,7 @@
  * 薪酬项管理页：字典底座（EAV 定义集）列表 + 规则编辑弹窗 + 类别字典管理弹窗。
  * 删除保护：被定薪方案/发薪明细引用的项后端拒绝删除，仅可停用。
  */
-import type { ColumnDef } from "@tanstack/vue-table";
+import type { ColumnDef } from "@/components";
 import { computed, h, onMounted, ref } from "vue";
 
 import { Badge, Button, DataTable, Input, Select, useDataTable } from "@/components";
