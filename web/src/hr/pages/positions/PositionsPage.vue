@@ -164,6 +164,7 @@ const columns = computed<ColumnDef<Position>[]>(
 
 const dataTable = useDataTable<Position>({
   columns: columns.value,
+  initialState: { columnPinning: { start: [], end: ["actions"] } },
   remoteFetchFn: async ({ page, page_size }) => {
     const res = await listPositions({
       page,

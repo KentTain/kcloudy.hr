@@ -203,6 +203,7 @@ const columns = ref<ColumnDef<PerfReviewItem>[]>([
 
 const dataTable = useDataTable<PerfReviewItem>({
   columns: columns.value,
+  initialState: { columnPinning: { start: [], end: ["actions"] } },
   remoteFetchFn: async ({ page, page_size }) => {
     const query: PerfReviewQuery = {
       page,

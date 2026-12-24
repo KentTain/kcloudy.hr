@@ -175,6 +175,7 @@ const columns = ref<ColumnDef<ApprovalRequestItem>[]>([
 
 const dataTable = useDataTable<ApprovalRequestItem>({
   columns: columns.value,
+  initialState: { columnPinning: { start: [], end: ["actions"] } },
   remoteFetchFn: async ({ page, page_size }) => {
     const query: ApprovalRequestQuery = {
       page,

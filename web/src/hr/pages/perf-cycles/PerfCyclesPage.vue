@@ -166,6 +166,7 @@ const columns = ref<ColumnDef<PerfCycleItem>[]>([
 
 const dataTable = useDataTable<PerfCycleItem>({
   columns: columns.value,
+  initialState: { columnPinning: { start: [], end: ["actions"] } },
   remoteFetchFn: async ({ page, page_size }) => {
     const query: PerfCycleQuery = {
       page,

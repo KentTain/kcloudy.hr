@@ -223,6 +223,7 @@ const typeColumns = ref<ColumnDef<LeaveType>[]>([
 
 const typeDataTable = useDataTable<LeaveType>({
   columns: typeColumns.value,
+  initialState: { columnPinning: { start: [], end: ["actions"] } },
   remoteFetchFn: async ({ page, page_size }) => {
     const query: LeaveTypeQuery = { page, page_size };
     const res = await listLeaveTypes(query);
@@ -378,6 +379,7 @@ const reqColumns = ref<ColumnDef<LeaveRequest>[]>([
 const reqDataTable = useDataTable<LeaveRequest>({
   columns: reqColumns.value,
   enabled: () => activeTab.value === "requests",
+  initialState: { columnPinning: { start: [], end: ["actions"] } },
   remoteFetchFn: async ({ page, page_size }) => {
     const query: LeaveRequestQuery = {
       page,
@@ -526,6 +528,7 @@ function unitTextById(leaveTypeId: string): string {
 const balDataTable = useDataTable<LeaveBalance>({
   columns: balColumns.value,
   enabled: () => activeTab.value === "balances",
+  initialState: { columnPinning: { start: [], end: ["actions"] } },
   remoteFetchFn: async ({ page, page_size }) => {
     const query: LeaveBalanceQuery = {
       page,

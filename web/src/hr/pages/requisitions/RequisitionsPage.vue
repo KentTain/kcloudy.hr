@@ -205,6 +205,7 @@ const columns = computed<ColumnDef<Requisition>[]>(
 
 const dataTable = useDataTable<Requisition>({
   columns: columns.value,
+  initialState: { columnPinning: { start: [], end: ["actions"] } },
   remoteFetchFn: async ({ page, page_size }) => {
     const res = await listRequisitions({
       page,

@@ -171,6 +171,7 @@ const columns = computed<ColumnDef<SalaryBand>[]>(
 
 const dataTable = useDataTable<SalaryBand>({
   columns: columns.value,
+  initialState: { columnPinning: { start: [], end: ["actions"] } },
   remoteFetchFn: async ({ page, page_size }) => {
     const res = await listSalaryBands({
       page,

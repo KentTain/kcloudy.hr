@@ -226,6 +226,7 @@ const columns = computed<ColumnDef<Employee>[]>(
 
 const dataTable = useDataTable<Employee>({
   columns: columns.value,
+  initialState: { columnPinning: { start: [], end: ["actions"] } },
   remoteFetchFn: async ({ page, page_size }) => {
     const res = await listEmployees({
       page,

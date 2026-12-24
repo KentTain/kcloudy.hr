@@ -153,6 +153,7 @@ const columns = ref<ColumnDef<LeaveRequest>[]>([
 
 const dataTable = useDataTable<LeaveRequest>({
   columns: columns.value,
+  initialState: { columnPinning: { start: [], end: ["actions"] } },
   remoteFetchFn: async ({ page, page_size }) => {
     const res = await listMyLeaveRequests({
       page,
